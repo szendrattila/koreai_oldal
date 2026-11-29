@@ -237,7 +237,7 @@
       <div class="menu-card" data-book="2A">
         <div class="icon">參</div>
         <h3>2A</h3>
-        <p>Units 1-6 · Introduction through Daily Routine. Vocabulary, Multiple Choice, and full Grammar Practice.</p>
+        <p>Units 1-9 · Introduction through Healthy Life. Vocabulary, Multiple Choice, and full Grammar Practice.</p>
       </div>
     </div>
   </section>
@@ -549,6 +549,34 @@ const UNITS_2A = {
 ["낮잠을 자다","to take a nap"],["통화를 하다","to talk on the phone"],["나가다","to go out"],["화장을 지우다","to remove makeup"],
 ["예습하다","to preview lessons"],["복습하다","to review lessons"],["수업을 듣다","to take a class"],["벌써","already"],
 ["앞치마","apron"],["외출하다","to go outside"],["끓이다","to boil"],["마치다","to finish"],["여권","passport"],["비자","visa"],["샴푸","shampoo"]
+],
+"Unit 7 · Getting Directions": [
+["육교","pedestrian overpass"],["사거리","intersection"],["신호등","traffic light"],["지하도","underpass"],["횡단보도","crosswalk"],
+["지나다","to pass"],["유턴하다","to make a U-turn"],["직진하다","to go straight"],["우회전하다","to turn right"],["좌회전하다","to turn left"],
+["세우다","to stop (a vehicle)"],["근처","nearby"],["쪽","direction / side"],["등산화","hiking shoes"],["건너다","to cross"],
+["쭉 가다","to go straight on"],["왼쪽으로 돌아가다","to turn left"],["오른쪽으로 돌아가다","to turn right"],["출구","exit"],["입구","entrance"],
+["주차장","parking lot"],["맞은편","opposite side"],["호선","subway line (number)"],["매표소","ticket office"],["나오다","to come out"],
+["교통편","means of transportation"],["계란","egg"],["슈퍼","supermarket"],["울다","to cry"],["아기","baby"],["설날","Lunar New Year"],["딸기","strawberry"]
+],
+"Unit 8 · Gathering": [
+["집들이","housewarming party"],["환영회","welcome party"],["송별회","farewell party"],["생일 파티","birthday party"],["초대하다","to invite"],
+["이사하다","to move (house)"],["환영하다","to welcome"],["떠나다","to leave"],["정하다","to decide"],["모이다","to gather"],
+["놀이공원","amusement park"],["송편","songpyeon (half-moon rice cake)"],["이따가","in a little while"],["코미디","comedy"],["유학생","international student"],
+["일어나다","to get up"],["초","candle"],["간식","snack"],["풍선","balloon"],["음료","drink"],["꽃을 가져오다","to bring flowers"],["창문","window"],
+["초대장을 쓰다","to write an invitation"],["장을 보다","to do grocery shopping"],["방을 장식하다","to decorate a room"],["선물을 고르다","to choose a gift"],
+["케이크를 자르다","to cut a cake"],["선물을 풀다","to unwrap a gift"],["박수를 치다","to clap"],["행사","event"],["칼","knife"],["컵","cup"],
+["클래식","classical music"],["조용히","quietly"],["걱정하다","to worry"],["두껍다","to be thick"]
+],
+"Unit 9 · Healthy Life": [
+["연고","ointment"],["안약","eye drops"],["파스","medicated patch"],["소화제","digestive medicine"],["반창고","bandage"],["감기약","cold medicine"],
+["두통약","headache medicine"],["바르다","to apply (ointment)"],["입맛이 없다","to have no appetite"],["잠을 잘 못 자다","to not sleep well"],
+["기운이 없다","to have no energy"],["머리가 빠지다","to lose hair"],["살이 찌다","to gain weight"],["살이 빠지다","to lose weight"],["고민","worry / concern"],
+["치킨","fried chicken"],["자꾸","repeatedly"],["가구","furniture"],["앞머리","bangs"],["피가 나다","to bleed"],["내과","internal medicine"],
+["피부과","dermatology"],["치과","dentist"],["이비인후과","ENT clinic"],["정형외과","orthopedics"],["안과","eye clinic"],["목이 붓다","to have a swollen throat"],
+["이가 아프다","to have a toothache"],["팔을 다치다","to hurt one's arm"],["배탈이 나다","to have an upset stomach"],["눈이 잘 안 보이다","to have blurry vision"],
+["얼굴에 뭐가 나다","to break out on one's face"],["건조하다","to be dry"],["줄이다","to reduce"],["토하다","to vomit"],["소화가 안 되다","to have indigestion"],
+["어지럽다","to be dizzy"],["해산물","seafood"],["새로","newly"],["설탕","sugar"],["낫다","to recover"],["짓다","to build"],["붓다","to swell"],["젓다","to stir"],
+["국","soup"],["싱겁다","to be bland"]
 ]
 };
 UNITS_2A[ALL_LABEL] = Object.values(UNITS_2A).flat();
@@ -1367,6 +1395,95 @@ const GRAMMAR_UNITS_2A = {
     { en:"Apply for a visa after making a passport.", slots:[ W("여권을 만든 후에"), W("비자를"), W("신청해요") ] },
     { en:"I buy clothes after trying them on.", slots:[ W("옷을 입어 본 후에"), W("사요") ] }
   ]
+},
+"Unit 7 · Getting Directions": {
+  "G1: 동형-(으)ㄹ까요? (I wonder if...?)": [
+    { en:"Will the children eat tteokbokki well?", slots:[ W("아이들이"), W("떡볶이를"), W("잘"), W("먹을까요?") ] },
+    { en:"Will the weather be good tomorrow?", slots:[ W("내일"), W("날씨가"), W("좋을까요?") ] },
+    { en:"Would hiking shoes be expensive?", slots:[ W("등산화"), P("가","이"), W("비쌀까요?") ] },
+    { en:"Will this book be difficult?", slots:[ W("이 책"), P("이","가"), W("어려울까요?") ] },
+    { en:"Will they sell flowers at the department store?", slots:[ W("백화점에서"), W("꽃을"), W("팔까요?") ] }
+  ],
+  "G2: 동형-(으)ㄹ 것 같다, 명일 것 같다 (I think it will...)": [
+    { en:"I think I'll be late for the appointment.", slots:[ W("약속 시간에"), W("늦을 것 같아요") ] },
+    { en:"I think it will rain.", slots:[ W("비가"), W("올 것 같아요") ] },
+    { en:"I think that person is a student.", slots:[ W("저 사람"), P("은","는"), W("학생일 것 같아요") ] },
+    { en:"I think she will like this bag.", slots:[ W("이 가방을"), W("좋아할 것 같아요") ] },
+    { en:"I think the weather will be good tomorrow.", slots:[ W("내일"), W("날씨가"), W("좋을 것 같아요") ] }
+  ],
+  "G3: 동-는지 알다/모르다, 명인지 알다/모르다 (know / don't know whether, what, where)": [
+    { en:"Do you know what we eat on Seollal?", slots:[ W("설날에"), W("뭘"), W("먹는지"), W("알아요?") ] },
+    { en:"Do you know where the library is?", slots:[ W("도서관이"), W("어디인지"), W("아세요?") ] },
+    { en:"I don't know how to get to Myeongdong.", slots:[ W("명동에"), W("어떻게"), W("가는지"), W("몰라요") ] },
+    { en:"Do you know what Ayana likes?", slots:[ W("아야나 씨가"), W("뭘"), W("좋아하는지"), W("아세요?") ] },
+    { en:"Do you know where the post office is?", slots:[ W("우체국이"), W("어디에"), W("있는지"), W("아세요?") ] }
+  ],
+  "G4: 동-다가 (while doing, ... changed to)": [
+    { en:"I fell asleep while reading a book.", slots:[ W("책을"), W("읽다가"), W("잤어요") ] },
+    { en:"I met a friend on my way to school.", slots:[ W("학교에"), W("가다가"), W("친구를"), W("만났어요") ] },
+    { en:"I went to the restroom while watching a movie.", slots:[ W("영화를"), W("보다가"), W("화장실에"), W("갔어요") ] },
+    { en:"I lived in Seoul and then moved to Busan.", slots:[ W("서울에서"), W("살다가"), W("부산으로"), W("이사 갔어요") ] },
+    { en:"I got hot while walking, so I bought water.", slots:[ W("길을"), W("걷다가"), W("더워서"), W("물을"), W("샀어요") ] }
+  ]
+},
+"Unit 8 · Gathering": {
+  "G1: 동-기로 하다 (decide to)": [
+    { en:"I decided to eat gimbap for lunch.", slots:[ W("점심에"), W("김밥을"), W("먹기로"), W("했어요") ] },
+    { en:"I decided to work part-time during vacation.", slots:[ W("방학에"), W("아르바이트하기로"), W("했어요") ] },
+    { en:"I decided to go to the amusement park with a friend.", slots:[ W("친구하고"), W("놀이공원에"), W("가기로"), W("했어요") ] },
+    { en:"We decided to make songpyeon on Chuseok.", slots:[ W("추석에"), W("송편을"), W("만들기로"), W("했어요") ] },
+    { en:"I decided to sing Korean songs at the karaoke room.", slots:[ W("노래방에서"), W("한국 노래를"), W("부르기로"), W("했어요") ] }
+  ],
+  "G2: 동-(으)ㄹ까 하다 (I'm thinking of)": [
+    { en:"I'm thinking of eating pizza for dinner.", slots:[ W("저녁에"), W("피자를"), W("먹을까"), W("해요") ] },
+    { en:"I'm thinking of playing golf on the weekend.", slots:[ W("주말에"), W("골프를"), W("칠까"), W("해요") ] },
+    { en:"I'm thinking of listening to music while resting at home.", slots:[ W("집에서"), W("쉬면서"), W("음악을"), W("들을까"), W("해요") ] },
+    { en:"I'm thinking of making a cake.", slots:[ W("케이크를"), W("만들까"), W("해요") ] },
+    { en:"I'm thinking of not going to the party.", slots:[ W("파티에"), W("안"), W("갈까"), W("해요") ] }
+  ],
+  "G3: 동-(으)ㄹ 명 (future relative clause)": [
+    { en:"Please buy some bread to eat tomorrow morning.", slots:[ W("내일 아침에"), W("먹을"), W("빵을"), W("좀"), W("사 오세요") ] },
+    { en:"I'm wrapping a gift to give to my friend.", slots:[ W("친구에게"), W("줄"), W("선물을"), W("포장하고 있어요") ] },
+    { en:"The music I'll listen to before sleeping tonight is classical.", slots:[ W("오늘 자기 전에"), W("들을"), W("음악은"), W("클래식이에요") ] },
+    { en:"The food we'll make next week is bibimbap.", slots:[ W("다음 주에"), W("만들"), W("음식은"), W("비빔밥이에요") ] },
+    { en:"I'm going to buy clothes to wear on the trip.", slots:[ W("여행 가서"), W("입을"), W("옷을"), W("사러 가요") ] }
+  ],
+  "G4: 동형-(으)ㄹ 테니까 (since I will / it will surely)": [
+    { en:"I'll help you, so don't worry.", slots:[ W("제가"), W("도와줄 테니까"), W("걱정하지"), W("마세요") ] },
+    { en:"I'll go with you, so don't worry.", slots:[ W("제가"), W("같이"), W("갈 테니까"), W("걱정하지"), W("마세요") ] },
+    { en:"It will rain this afternoon, so take an umbrella.", slots:[ W("오후에"), W("비가"), W("올 테니까"), W("우산을"), W("가져가세요") ] },
+    { en:"The roads will be jammed at this time, so let's take the subway.", slots:[ W("이 시간에는"), W("길이"), W("막힐 테니까"), W("지하철을"), W("탑시다") ] },
+    { en:"It will be colder than Korea, so prepare thick clothes.", slots:[ W("거기는"), W("한국보다"), W("추울 테니까"), W("두꺼운"), W("옷을"), W("준비하세요") ] }
+  ]
+},
+"Unit 9 · Healthy Life": {
+  "G1: 형-아/어 보이다 (to look / seem)": [
+    { en:"It looks spacious since there's no furniture.", slots:[ W("가구가"), W("없으니까"), W("넓어"), W("보여요") ] },
+    { en:"The puppies look happy.", slots:[ W("강아지들이"), W("즐거워"), W("보여요") ] },
+    { en:"You look like you're in a good mood.", slots:[ W("기분이"), W("좋아"), W("보여요") ] },
+    { en:"You look young with bangs.", slots:[ W("앞머리가"), W("있으니까"), W("어려"), W("보여요") ] },
+    { en:"He looks smart wearing glasses.", slots:[ W("안경을"), W("쓰니까"), W("똑똑해"), W("보여요") ] }
+  ],
+  "G2: 동-는 게 어때요? (how about doing)": [
+    { en:"My head hurts. — How about taking headache medicine?", slots:[ W("두통약을"), W("먹는"), W("게"), W("어때요?") ] },
+    { en:"I'm bleeding. — How about putting on a bandage?", slots:[ W("반창고를"), W("붙이는"), W("게"), W("어때요?") ] },
+    { en:"I have no appetite. — How about eating some fruit?", slots:[ W("과일을"), W("먹는"), W("게"), W("어때요?") ] },
+    { en:"I want to practice Korean. — How about making Korean friends?", slots:[ W("한국 친구를"), W("사귀는"), W("게"), W("어때요?") ] },
+    { en:"It's too hot in the room. — How about opening the window?", slots:[ W("창문을"), W("여는"), W("게"), W("어때요?") ] }
+  ],
+  "G3: ㅅ 불규칙 (ㅅ irregular)": [
+    { en:"I had a cold and was sick, but I've fully recovered.", slots:[ W("감기에 걸려서"), W("아팠지만"), W("다"), W("나았어요") ] },
+    { en:"My throat is often swollen and hurts these days.", slots:[ W("요즘"), W("목이"), W("자주"), W("붓고"), W("아파요") ] },
+    { en:"My eyes are swollen because I cried last night.", slots:[ W("어젯밤에"), W("울어서"), W("눈이"), W("부었어요") ] },
+    { en:"Put sugar in the coffee and stir it well.", slots:[ W("커피에"), W("설탕을"), W("넣고"), W("잘"), W("저으세요") ] },
+    { en:"Teo, your face is swollen.", slots:[ W("테오 씨,"), W("얼굴이"), W("부었어요") ] }
+  ],
+  "G4: 동-(으)ㄴ 것 같다 (I think someone did)": [
+    { en:"I think the child ate ice cream.", slots:[ W("아이가"), W("아이스크림을"), W("먹은"), W("것"), W("같아요") ] },
+    { en:"I think someone cleaned a little while ago.", slots:[ W("조금 전에"), W("청소를"), W("한"), W("것"), W("같아요") ] },
+    { en:"I think Teo has an upset stomach.", slots:[ W("테오 씨는"), W("배탈이"), W("난"), W("것"), W("같아요") ] },
+    { en:"I think Jenny made the cake.", slots:[ W("제니 씨가"), W("케이크를"), W("만든"), W("것"), W("같아요") ] }
+  ]
 }
 };
 
@@ -1395,7 +1512,7 @@ const BOOKS = {
     label: "2A",
     title: "2A Vocabulary & Grammar Quiz",
     eyebrow: "서울대학교 한국어 · SNU Korean 2A",
-    blurb: "Units 1-6 · Introduction through Daily Routine",
+    blurb: "Units 1-9 · Introduction through Healthy Life",
     units: UNITS_2A,
     grammar: GRAMMAR_UNITS_2A
   }
