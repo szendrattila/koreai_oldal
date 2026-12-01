@@ -1797,6 +1797,8 @@ let grammarSentences = [];
 let grammarIndex = 0;
 let grammarCurrentSentence = null;
 let grammarBuiltSlots = [];
+let grammarBuiltChips = [];   // the exact chip button used for each built slot (parallel to grammarBuiltSlots)
+let grammarLocked = false;     // true once a sentence is completed or revealed
 let grammarDone = 0;
 let grammarMistakes = 0;
 
@@ -1993,6 +1995,18 @@ function triggerStamp(){
   sealStamp.classList.add('show');
 }
 
+/* ---------------- SHUFFLE (Fisher-Yates, unbiased) ---------------- */
+// Returns a new, uniformly shuffled copy. (Array.sort with a random comparator is
+// NOT uniform, so it is not used anywhere in this file.)
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 /* ---------------- MATCH MODE CODE ---------------- */
 function startMatchRound(){
   matchDone = 0; matchMistakes = 0;
@@ -2002,33 +2016,36 @@ function startMatchRound(){
   document.getElementById('roundComplete').style.display = 'none';
 
   const list = BOOKS[currentBook].units[currentUnit] || BOOKS[currentBook].units[ALL_LABEL];
-  const shuffled = [...list].sort(() => Math.random() - 0.5);
+  const shuffled = shuffle(list);
   matchPairs = shuffled.slice(0, Math.min(8, shuffled.length));
 
   document.getElementById('matchTotal').textContent = matchPairs.length;
 
-  const krList = [...matchPairs].sort(() => Math.random() - 0.5);
-  const enList = [...matchPairs].sort(() => Math.random() - 0.5);
+  // Each pair gets a unique id, so two entries that share the same Korean text
+  // (homographs such as 배 or 쓰다) can never be matched with each other's meaning.
+  const items = matchPairs.map((pair, i) => ({ pair, id: String(i) }));
+  const krList = shuffle(items);
+  const enList = shuffle(items);
 
   const krCol = document.getElementById('matchKrCol');
   const enCol = document.getElementById('matchEnCol');
   krCol.innerHTML = ''; enCol.innerHTML = '';
 
-  krList.forEach((pair) => {
+  krList.forEach(({ pair, id }) => {
     const btn = document.createElement('button');
     btn.className = 'match-item kr';
     btn.textContent = pair[0];
-    btn.dataset.val = pair[0];
-    btn.addEventListener('click', () => onMatchClick('kr', btn, pair[0]));
+    btn.dataset.val = id;
+    btn.addEventListener('click', () => onMatchClick('kr', btn, id));
     krCol.appendChild(btn);
   });
 
-  enList.forEach((pair) => {
+  enList.forEach(({ pair, id }) => {
     const btn = document.createElement('button');
     btn.className = 'match-item';
     btn.textContent = pair[1];
-    btn.dataset.val = pair[0];
-    btn.addEventListener('click', () => onMatchClick('en', btn, pair[0]));
+    btn.dataset.val = id;
+    btn.addEventListener('click', () => onMatchClick('en', btn, id));
     enCol.appendChild(btn);
   });
 }
@@ -2090,16 +2107,31 @@ document.getElementById('matchNewRound').addEventListener('click', startMatchRou
 /* ---------------- QUIZ MODE CODE ---------------- */
 function nextQuizQuestion(){
   const list = BOOKS[currentBook].units[currentUnit] || BOOKS[currentBook].units[ALL_LABEL];
-  if(list.length < 4) return;
+  const shown = item => (quizDir === 'kr-en') ? item[1] : item[0];   // text printed on an option button
 
-  const target = list[Math.floor(Math.random() * list.length)];
+  const target = list.length ? list[Math.floor(Math.random() * list.length)] : null;
+
+  // Wrong options must be a different entry AND print different text from the answer
+  // and from each other (so two identical-looking buttons can never appear).
+  const distractors = [];
+  if(target){
+    const seen = new Set([shown(target)]);
+    for(const item of shuffle(list)){
+      if(distractors.length === 3) break;
+      if(item[0] === target[0] || seen.has(shown(item))) continue;
+      seen.add(shown(item));
+      distractors.push(item);
+    }
+  }
+
+  // Need at least 2 options. Say so instead of silently doing nothing.
+  if(!target || distractors.length < 1){
+    showQuizUnavailable();
+    return;
+  }
+
   quizCurrent = target;
-
-  const distractors = list.filter(item => item[0] !== target[0])
-                          .sort(() => Math.random() - 0.5)
-                          .slice(0, 3);
-  
-  const optionsList = [target, ...distractors].sort(() => Math.random() - 0.5);
+  const optionsList = shuffle([target, ...distractors]);
 
   const tag = document.getElementById('quizTag');
   const term = document.getElementById('quizTerm');
@@ -2126,6 +2158,15 @@ function nextQuizQuestion(){
     btn.addEventListener('click', () => onQuizSelect(btn, opt[0] === target[0]));
     optionsDiv.appendChild(btn);
   });
+}
+
+function showQuizUnavailable(){
+  quizCurrent = null;
+  document.getElementById('quizTag').textContent = "NOT ENOUGH WORDS";
+  document.getElementById('quizTerm').textContent = "This unit needs at least 2 different words to make a quiz. Pick another unit.";
+  document.getElementById('quizOptions').innerHTML = '';
+  document.getElementById('quizNext').style.display = 'none';
+  document.getElementById('quizSkip').style.display = 'none';
 }
 
 function onQuizSelect(btn, isCorrect){
@@ -2170,7 +2211,7 @@ function startGrammarPractice(){
 
   grammarSentences = BOOKS[currentBook].grammar[currentUnit][currentGrammarTopic] || [];
   grammarIndex = 0;
-  grammarSentences = [...grammarSentences].sort(() => Math.random() - 0.5);
+  grammarSentences = shuffle(grammarSentences);
 
   loadGrammarSentence();
 }
@@ -2179,6 +2220,8 @@ function loadGrammarSentence(){
   if(grammarSentences.length === 0) return;
   grammarCurrentSentence = grammarSentences[grammarIndex % grammarSentences.length];
   grammarBuiltSlots = [];
+  grammarBuiltChips = [];
+  grammarLocked = false;
 
   document.getElementById('grammarTopicTag').textContent = currentGrammarTopic;
   document.getElementById('grammarEn').textContent = grammarCurrentSentence.en;
@@ -2204,7 +2247,7 @@ function renderGrammarAnswerArea(){
     const span = document.createElement('span');
     span.className = 'slot-filled' + (item.isParticle ? ' particle' : '');
     span.textContent = item.t;
-    span.title = "Click to remove";
+    if(!grammarLocked && idx === grammarBuiltSlots.length - 1) span.title = "Click to remove";
     span.addEventListener('click', () => removeGrammarSlot(idx));
     answerDiv.appendChild(span);
   });
@@ -2221,7 +2264,7 @@ function renderGrammarBank(){
     });
   });
 
-  choices.sort(() => Math.random() - 0.5);
+  choices = shuffle(choices);
 
   choices.forEach((choice, chipIndex) => {
     const btn = document.createElement('button');
@@ -2235,6 +2278,7 @@ function renderGrammarBank(){
 }
 
 function onGrammarChipClick(btn, choice){
+  if(grammarLocked || btn.classList.contains('spent')) return;
   const nextSlotIndex = grammarBuiltSlots.length;
   const targetSlotChoices = grammarCurrentSentence.slots[nextSlotIndex];
 
@@ -2244,7 +2288,12 @@ function onGrammarChipClick(btn, choice){
 
   if(isCorrectChoice){
     grammarBuiltSlots.push(choice);
+    grammarBuiltChips.push(btn);
     btn.classList.add('spent');
+
+    if(grammarBuiltSlots.length === grammarCurrentSentence.slots.length){
+      grammarLocked = true;   // finished: no more undo, so it can't be counted twice
+    }
     renderGrammarAnswerArea();
 
     if(grammarBuiltSlots.length === grammarCurrentSentence.slots.length){
@@ -2266,23 +2315,22 @@ function onGrammarChipClick(btn, choice){
 }
 
 function removeGrammarSlot(idx){
+  if(grammarLocked) return;
   if(idx !== grammarBuiltSlots.length - 1) return;
-  
-  const removed = grammarBuiltSlots.pop();
-  renderGrammarAnswerArea();
 
-  const chips = document.querySelectorAll('#grammarBank .chip');
-  chips.forEach(btn => {
-    if(btn.textContent === removed.t && btn.classList.contains('spent')){
-      btn.classList.remove('spent');
-    }
-  });
+  grammarBuiltSlots.pop();
+  // Give back exactly the chip that was used for this slot (not every chip with the same text).
+  const chip = grammarBuiltChips.pop();
+  if(chip) chip.classList.remove('spent');
+  renderGrammarAnswerArea();
 }
 
 document.getElementById('grammarReveal').addEventListener('click', () => {
   grammarBuiltSlots = grammarCurrentSentence.slots.map(slotChoices => {
     return slotChoices.find(c => c.ok);
   });
+  grammarBuiltChips = [];
+  grammarLocked = true;
   renderGrammarAnswerArea();
   document.getElementById('grammarComplete').textContent = 'Answer revealed';
   document.getElementById('grammarNext').style.display = 'inline-block';
