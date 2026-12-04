@@ -199,6 +199,43 @@
   .back-btn:hover{ color:var(--ink); background:var(--paper-2); }
 
   footer{ text-align:center; margin-top:26px; font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-soft); }
+
+  /* ---- Reference views: All Words / All Grammar ---- */
+  .ref-label{ font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-soft); margin:26px 0 10px; text-align:center; }
+  #bookMenu .menu-cards.ref-cards{ grid-template-columns:1fr 1fr; }
+  @media(max-width:720px){ #bookMenu .menu-cards.ref-cards{ grid-template-columns:1fr; } }
+  .ref-bar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+  .ref-bar input[type=search]{ flex:1 1 240px; min-width:0; font-family:'Spectral', serif; font-size:15px; background:var(--paper-2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; color:var(--ink); }
+  .ref-chips{ display:flex; gap:6px; flex-wrap:wrap; }
+  .ref-chip{ font-family:'JetBrains Mono', monospace; font-size:11px; border:1px solid var(--line); background:transparent; color:var(--ink-soft); padding:7px 12px; border-radius:999px; cursor:pointer; }
+  .ref-chip:hover{ background:var(--paper-2); color:var(--ink); }
+  .ref-chip.active{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .ref-count{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-soft); margin-left:auto; }
+  .ref-book{ margin:24px 0 6px; padding-bottom:6px; border-bottom:2px solid var(--seal); }
+  .ref-book h2{ font-family:'Noto Serif KR', serif; font-size:24px; margin:0; display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  .ref-book h2 .kr{ color:var(--seal); }
+  .ref-book h2 .meta{ font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:400; color:var(--ink-soft); }
+  details.ref-unit{ border-bottom:1px solid var(--line); }
+  details.ref-unit > summary{ cursor:pointer; padding:12px 4px; list-style:none; display:flex; align-items:baseline; gap:8px; font-family:'Noto Serif KR', serif; font-weight:600; }
+  details.ref-unit > summary::-webkit-details-marker{ display:none; }
+  details.ref-unit > summary::before{ content:'▸'; color:var(--seal); }
+  details.ref-unit[open] > summary::before{ content:'▾'; }
+  details.ref-unit > summary .n{ margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:400; color:var(--ink-soft); }
+  .word-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:0 28px; padding:2px 4px 14px; }
+  .word-row{ display:flex; justify-content:space-between; gap:12px; padding:7px 2px; border-bottom:1px dotted var(--line); }
+  .word-row .kr{ font-family:'Noto Serif KR', serif; font-weight:500; }
+  .word-row .en{ color:var(--ink-soft); text-align:right; }
+  .gcard{ background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:10px 0 14px; }
+  .gcard h4{ font-family:'Noto Serif KR', serif; font-size:17px; margin:0 0 10px; line-height:1.4; }
+  .gcard dl{ margin:0; display:grid; grid-template-columns:110px 1fr; gap:8px 14px; }
+  .gcard dt{ font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-soft); padding-top:4px; }
+  .gcard dd{ margin:0; line-height:1.5; }
+  .gex{ display:flex; flex-direction:column; margin-bottom:6px; }
+  .gex .ko{ font-family:'Noto Serif KR', serif; font-weight:500; }
+  .gex .en{ color:var(--ink-soft); font-style:italic; font-size:14px; }
+  .gcard .practice{ margin-top:12px; }
+  .ref-empty{ text-align:center; color:var(--ink-soft); font-style:italic; padding:40px 0; }
+  @media(max-width:560px){ .gcard dl{ grid-template-columns:1fr; } .gcard dt{ padding-top:8px; } }
   @media (prefers-reduced-motion: reduce){ .btn, .option, .match-item, .seal-stamp{ transition:none !important; animation:none !important; } }
 </style>
 </head>
@@ -239,6 +276,33 @@
         <h3>2A</h3>
         <p>Units 1-9 · Introduction through Healthy Life. Vocabulary, Multiple Choice, and full Grammar Practice.</p>
       </div>
+    </div>
+
+    <div class="ref-label">Reference</div>
+    <div class="menu-cards ref-cards">
+      <div class="menu-card" data-ref="words">
+        <div class="icon">語</div>
+        <h3>All Words</h3>
+        <p>Every word from every book in one place, sorted by book and unit. Searchable.</p>
+      </div>
+      <div class="menu-card" data-ref="grammar">
+        <div class="icon">法</div>
+        <h3>All Grammar</h3>
+        <p>Every grammar point with what it means, when to use it, how to form it, and examples.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="refView" style="display:none;">
+    <button class="back-btn" id="refBack" style="position:static; margin-bottom:14px;">← Main menu</button>
+    <div class="card-shell">
+      <div class="ref-bar">
+        <input id="refSearch" type="search" aria-label="Search" placeholder="Search…" autocomplete="off">
+        <div class="ref-chips" id="refChips"></div>
+        <button class="btn" id="refToggleAll">Expand all</button>
+        <span class="ref-count" id="refCount"></span>
+      </div>
+      <div id="refBody"></div>
     </div>
   </section>
 
@@ -435,7 +499,19 @@ const UNITS_1B = {
 ["예쁘다","to be pretty"],["끄다","to turn off"],["쓰다","to write"],["감기에 걸리다","to catch a cold"],
 ["열이 나다","to have a fever"],["기침을 하다","to cough"],["목이 아프다","to have a sore throat"],
 ["콧물이 나오다","to have a runny nose"],["건강에 좋다","to be good for health"],["건강에 나쁘다","to be bad for health"],
-["푹 쉬다","to rest up"],["손을 씻다","to wash one's hands"],["담배를 피우다","to smoke"]
+["푹 쉬다","to rest up"],["손을 씻다","to wash one's hands"],["담배를 피우다","to smoke"],
+["같다","to be the same"],
+["꼭","be sure to"],
+["다치다","to be injured"],
+["몸","body"],
+["배고프다","to be hungry"],
+["아까","a minute (moment) ago"],
+["아직","still"],
+["약","medicine"],
+["이름표","name tag"],
+["전통","tradition"],
+["주다","to give"],
+["처음","first"]
 ],
 "Unit 10 · Korean Life": [
 ["회사에 다니다","to work at a company"],["잘하다","to be good at"],["못하다","to be bad at"],
@@ -443,7 +519,22 @@ const UNITS_1B = {
 ["열심히","diligently"],["잘","well"],["제일","most"],["지난달","last month"],["이번 달","this month"],
 ["다음 달","next month"],["작년","last year"],["올해","this year"],["내년","next year"],["연습하다","to practice"],
 ["기타를 치다","to play the guitar"],["그림을 그리다","to paint a painting"],["자전거를 타다","to ride a bike"],
-["스키를 타다","to ski"],["친구를 사귀다","to make a friend"],["게임을 하다","to play a game"]
+["스키를 타다","to ski"],["친구를 사귀다","to make a friend"],["게임을 하다","to play a game"],
+["뉴스","news"],
+["단풍","fall foliage"],
+["대학원","graduate school"],
+["만들다","to make"],
+["삼계탕","ginseng chicken soup"],
+["시간","hour(s)"],
+["식사","meal"],
+["앞으로","from now on"],
+["언어교육원","Language Education Institute"],
+["연습","practice"],
+["이렇게","like this"],
+["작가","writer"],
+["피아노를 치다","to play the piano"],
+["하루","day"],
+["화가","painter"]
 ],
 "Unit 11 · Transportation": [
 ["비행기","plane"],["기차","train"],["택시","taxi"],["버스","bus"],["배","boat"],["지하철","subway"],
@@ -451,7 +542,25 @@ const UNITS_1B = {
 ["버스 정류장","bus stop"],["타다","to get on"],["내리다","to get off"],["가깝다","to be near"],
 ["건너편","other side"],["멀다","to be far"],["건물","building"],["걷다","to walk"],["기다리다","to wait"],
 ["전시회","exhibition"],["박물관","museum"],["이쪽","this way"],["왼쪽","left"],["오른쪽","right"],
-["그쪽","that way"],["저쪽","that way (over there)"]
+["그쪽","that way"],["저쪽","that way (over there)"],
+["걸리다","to take"],
+["걸어오다","to walk over"],
+["경주","Gyeongju"],
+["고속터미널","Express Bus Terminal"],
+["닭갈비","dakgalbi"],
+["대전","Daejeon"],
+["살다","to live"],
+["서울역","Seoul Station"],
+["섬진강 기차마을","Seomjingang Train Village"],
+["시청","City Hall"],
+["알아보다","to look into"],
+["여의도","Yeouido"],
+["예매하다","to book"],
+["옛날","long ago"],
+["축제","festival"],
+["춘천","Chuncheon"],
+["표","ticket"],
+["호선","line number"]
 ],
 "Unit 12 · Telephone": [
 ["메시지를 보내다","to send a text"],["메시지를 받다","to receive a text"],["영상통화","video call"],["대답","answer"],
@@ -459,7 +568,29 @@ const UNITS_1B = {
 ["늦잠을 자다","to sleep in"],["죄송하다","to be sorry"],["길이 막히다","to be stuck in traffic"],
 ["부탁이 있다","to ask a favor"],["그저께","the day before yesterday"],["모레","the day after tomorrow"],
 ["시험을 보다","to take a test"],["기분이 좋다","to feel good"],["친구하고 놀다","to hang out with a friend"],
-["준비하다","to prepare"],["점수가 좋다","to score well"]
+["준비하다","to prepare"],["점수가 좋다","to score well"],
+["건강하다","to be healthy"],
+["공","zero"],
+["괜찮다","to be fine"],
+["그냥","just because"],
+["나중","later"],
+["다","all"],
+["따라 하다","to repeat"],
+["또","again"],
+["몰라요","I don't know"],
+["미안하다","to be sorry"],
+["발음","pronunciation"],
+["숫자","number"],
+["실례지만 누구세요?","Sorry, who's this?"],
+["여보세요?","Hello?"],
+["영상 통화","video call"],
+["오랜만이에요","Long time no see / talk"],
+["왜","why"],
+["이모티콘","emoticon"],
+["잘못","wrong"],
+["전","before"],
+["통화","call"],
+["퇴근","get off work"]
 ],
 "Unit 13 · Clothes & Appearances": [
 ["키가 크다","to be tall"],["키가 작다","to be short (height)"],["높다","to be high"],["낮다","to be low"],
@@ -467,14 +598,38 @@ const UNITS_1B = {
 ["신다","to wear (shoes)"],["쓰다","to wear (hat/glasses)"],["벗다","to take off"],["바지","pants"],
 ["한복","hanbok"],["치마","skirt"],["운동화","sneakers"],["코트","coat"],["구두","dress shoes"],["원피스","dress"],
 ["티셔츠","t-shirt"],["편하다","to be comfortable"],["불편하다","to be uncomfortable"],["두껍다","to be thick"],
-["얇다","to be thin"]
+["얇다","to be thin"],
+["갑자기","suddenly"],
+["곳","place"],
+["남대문시장","Namdaemun Market"],
+["남산","Namsan Mountain"],
+["도와주다","to help"],
+["머리","hair"],
+["보여 주다","to show"],
+["사계절","four seasons"],
+["세일하다","to be on sale"],
+["아이","child"],
+["양복","suit"],
+["옷 가게","clothing store"],
+["파티","party"],
+["팔다","to sell"],
+["프로그램","program"]
 ],
 "Unit 14 · Invitation & Plans": [
 ["초대하다","to invite"],["선물을 주다","to give a gift"],["선물을 받다","to receive a gift"],["축하하다","to congratulate"],
 ["기쁘다","to be glad"],["식사하다","to eat a meal"],["파티하다","to party"],["양복을 입다","to wear a suit"],
 ["늦다","to be late"],["혼자","alone"],["함께","together"],["친하다","to be close"],["근처","nearby"],
 ["춤추다","to dance"],["지내다","to spend (time)"],["들어오다","to come in"],["들어가다","to go in"],
-["웃다","to laugh"],["울다","to cry"]
+["웃다","to laugh"],["울다","to cry"],
+["결혼","wedding"],
+["결혼식","wedding ceremony"],
+["노래하다","to sing"],
+["마트","supermarket"],
+["바꾸다","to change"],
+["번","time(s)"],
+["시작하다","to start"],
+["이사하다","to move"],
+["팀","team"]
 ],
 "Unit 15 · Family": [
 ["할아버지","grandfather"],["할머니","grandmother"],["아버지","father"],["어머니","mother"],
@@ -483,14 +638,56 @@ const UNITS_1B = {
 ["남편","husband"],["부모님","parents"],["가족","family"],["생신","birthday (honorific)"],["댁","house (honorific)"],
 ["계시다","to be (honorific)"],["드시다","to eat/drink (honorific)"],["주무시다","to sleep (honorific)"],
 ["성함","name (honorific)"],["나이","age"],["연세","age (honorific)"],["스물","twenty (20)"],["서른","thirty (30)"],
-["마흔","forty (40)"],["쉰","fifty (50)"],["예순","sixty (60)"],["일흔","seventy (70)"],["여든","eighty (80)"],["아흔","ninety (90)"]
+["마흔","forty (40)"],["쉰","fifty (50)"],["예순","sixty (60)"],["일흔","seventy (70)"],["여든","eighty (80)"],["아흔","ninety (90)"],
+["강릉","Gangneung"],
+["고양이","cat"],
+["나","I (informal)"],
+["남동생","younger brother"],
+["되다","to become"],
+["듣다","to hear"],
+["마시다","to drink"],
+["먹다","to eat"],
+["명","person (counter)"],
+["분","person (honorific)"],
+["생각하다","to think"],
+["생일","birthday"],
+["수학","mathematics"],
+["싸우다","to fight"],
+["이름","name"],
+["이분","this person (formal)"],
+["있다","to be"],
+["자다","to sleep"],
+["중","among"],
+["집","house"],
+["특히","especially"],
+["휴가","vacation"]
 ],
 "Unit 16 · Travel": [
 ["여권","passport"],["출발하다","to depart"],["도착하다","to arrive"],["돈을 바꾸다","to exchange money"],
 ["돈을 찾다","to withdraw money"],["호텔","hotel"],["돌아오다","to come back"],["돌아가다","to go back"],
 ["빌리다","to rent"],["보이다","to be seen"],["특별하다","to be special"],["복잡하다","to be crowded"],
 ["적다","to be few"],["안내","guide"],["한가하다","to be tranquil"],["조용하다","to be quiet"],
-["아름답다","to be beautiful"],["유명하다","to be famous"]
+["아름답다","to be beautiful"],["유명하다","to be famous"],
+["강원도","Gangwon-do"],
+["경치","view"],
+["고속버스","express bus"],
+["나오다","to come out"],
+["도와드리다","to help (honorific)"],
+["보내다","to spend (time)"],
+["불국사","Bulguksa Temple"],
+["생선회","raw fish"],
+["설악산","Seoraksan Mountain"],
+["수건","towel"],
+["시내","city (downtown)"],
+["알겠습니다","okay"],
+["올라가다","to go up"],
+["올레길","Olle Trail"],
+["잠깐만","hang on"],
+["카드 키","card key"],
+["케이블카","cable car"],
+["한라산","Hallasan Mountain"],
+["해운대","Haeundae"],
+["호","room number"]
 ]
 };
 UNITS_1B[ALL_LABEL] = Object.values(UNITS_1B).flat();
@@ -1034,7 +1231,7 @@ const GRAMMAR_UNITS = {
     { en:"I eat lunch and then study.", slots:[ W("점심"), P("을","를"), W("먹고"), W("공부해요") ] }
   ],
   "G3: Time Sentences & Past Actions": [
-    { en:"I got up early today.", slots:[ W("오늘"), W("일찍"), W("일어나었어요") ] },
+    { en:"I got up early today.", slots:[ W("오늘"), W("일찍"), W("일어났어요") ] },
     { en:"I played basketball yesterday.", slots:[ W("어제"), W("농구했어요") ] }
   ]
 },
@@ -1747,6 +1944,329 @@ GRAMMAR_UNITS_2A[ALL_LABEL] = {
   "All 2A grammar points (every unit)": Object.values(GRAMMAR_UNITS_2A).flatMap(topics => Object.values(topics).flat())
 };
 
+/* ---------------- GRAMMAR EXPLANATIONS (used by "All Grammar") ---------------- */
+/* m = what it means | u = when to use it | f = how to form it | n = extra note (optional) */
+const GRAMMAR_NOTES = {
+"1A": {
+ "Unit 1 · Greetings": {
+  G1:{ m:"“As for A, A is B.” 은/는 marks the topic of the sentence; 이에요/예요 means “to be”.",
+       u:"Introducing yourself and identifying people or things: 저는 학생이에요.",
+       f:"Topic: 은 after a consonant, 는 after a vowel. “To be”: 이에요 after a consonant, 예요 after a vowel (학생이에요, 의사예요)." },
+  G2:{ m:"“A is not B.”",
+       u:"Denying or correcting a statement: 저는 의사가 아니에요.",
+       f:"Noun + 이 (after a consonant) / 가 (after a vowel) + 아니에요. Question: 학생이에요? → 아니요, 학생이 아니에요." }
+ },
+ "Unit 2 · Classroom & Room": {
+  G1:{ m:"“This / that / that over there is N.” 이거 is near the speaker, 그거 is near the listener (or already mentioned), 저거 is far from both.",
+       u:"Pointing at objects and asking or saying what they are: 이거는 뭐예요? 저거는 책이에요.",
+       f:"이거 / 그거 / 저거 + 는 + N이에요/예요. In speech: 이건, 그건, 저건." },
+  G2:{ m:"“A’s B.” 의 links an owner and the thing owned.",
+       u:"Showing possession or relationship: 저의 책, 친구의 가방.",
+       f:"Owner + 의 + thing. In speech 의 is often dropped or shortened: 제 책 (= 저의 책), 내 가방.",
+       n:"의 is pronounced [에]." },
+  G3:{ m:"“There is / isn’t B at place A” (or “A has B”).",
+       u:"Saying where something is, or that something exists or doesn’t: 교실에 학생이 있어요.",
+       f:"Place + 에 + thing + 이 (after a consonant) / 가 (after a vowel) + 있어요 / 없어요." }
+ },
+ "Unit 3 · Store": {
+  G1:{ m:"“A and B.” 하고 joins nouns; it can also mean “with”.",
+       u:"Listing things (사과하고 바나나) or doing something together (친구하고 가요).",
+       f:"Attach 하고 to the first noun. No change for consonants or vowels." },
+  G2:{ m:"“Please give me N (amount).” Ordering and buying things.",
+       u:"Ordering in a shop or restaurant: 커피 두 잔 주세요.",
+       f:"Item (+ 을/를) + number + counter + 주세요. Counters use native Korean numbers: 한 개, 두 병, 세 잔, 네 명." },
+  G3:{ m:"“Something is at / in / on / under (a position).”",
+       u:"Describing where things are relative to other things: 책상 위에 가방이 있어요.",
+       f:"Reference noun + position word (위, 아래/밑, 앞, 뒤, 옆, 안, 밖, 사이) + 에 있어요 / 없어요." }
+ },
+ "Unit 4 · Everyday Life": {
+  G1:{ m:"을/를 marks the object, the thing the verb acts on.",
+       u:"Sentences with action verbs: 저는 커피를 마셔요.",
+       f:"을 after a consonant, 를 after a vowel. In speech it is often dropped." },
+  G2:{ m:"에 marks the destination of a movement.",
+       u:"Going / coming to a place: 학교에 가요, 집에 와요.",
+       f:"Place + 에 + 가다 / 오다 / 다니다. No change for consonants or vowels." },
+  G3:{ m:"에서 marks the place where an action happens (“at / in”).",
+       u:"Saying where you do something: 도서관에서 공부해요.",
+       f:"Place + 에서 + action verb.",
+       n:"Compare: 에 goes with existing (있어요) and moving (가요); 에서 goes with doing." }
+ },
+ "Unit 5 · Restaurant": {
+  G1:{ m:"Describing something with an adjective: “N is (adjective).”",
+       u:"Talking about food, places and people: 음식이 맛있어요.",
+       f:"Subject + 이/가 + adjective stem + 아요 (stem ends in ㅏ/ㅗ), 어요 (other vowels) or 해요 (하다 adjectives)." },
+  G2:{ m:"“Do not / does not ...” (spoken negation).",
+       u:"Making a verb or adjective negative: 안 먹어요, 안 비싸요.",
+       f:"Put 안 right before the verb or adjective. With 하다 verbs it goes before 하다: 공부 안 해요." },
+  G3:{ m:"-겠어요 states a decision or intention made on the spot (“I’ll have ...”). Prices use number + 원.",
+       u:"Ordering food (저는 비빔밥을 먹겠어요) and asking or giving prices (얼마예요? 오천 원이에요).",
+       f:"Verb stem + 겠어요. Prices use Sino-Korean numbers (일, 이, 삼 ...) + 원." }
+ },
+ "Unit 6 · Dates & Days": {
+  G1:{ m:"에 marks a point in time (“at / on / in”).",
+       u:"Saying when something happens: 아침에, 세 시에, 월요일에, 3월에.",
+       f:"Time word + 에.",
+       n:"Not used with 오늘, 어제, 내일, 지금, 언제 (they already mean a point in time)." },
+  G2:{ m:"도 means “also / too”; 만 means “only”.",
+       u:"Adding something (저도 학생이에요) or limiting it (물만 마셔요).",
+       f:"도 replaces 은/는, 이/가 and 을/를. 만 follows the noun and can be followed by other particles." },
+  G3:{ m:"-(으)ㄹ 거예요 = “will / am going to” (plans). -았/었어요 = past tense.",
+       u:"Talking about tomorrow’s plans and about what already happened.",
+       f:"Future: ㄹ 거예요 after a vowel, 을 거예요 after a consonant. Past: 았어요 (ㅏ/ㅗ), 었어요 (other), 했어요 (하다)." }
+ },
+ "Unit 7 · Time": {
+  G1:{ m:"“From (time) to / until (time).”",
+       u:"Giving a start and end time: 아홉 시부터 열두 시까지 공부해요.",
+       f:"Time + 부터 + time + 까지. (For places use 에서 ... 까지.)" },
+  G2:{ m:"“And / and then.” Connects two actions in sequence.",
+       u:"Doing one thing, then another: 밥을 먹고 공부해요.",
+       f:"Verb stem + 고. No change for consonants or vowels." },
+  G3:{ m:"Combining time words with the past tense to say what you did and when.",
+       u:"Telling what happened: 어제 친구를 만났어요.",
+       f:"Time + (에) + object + verb in the past tense (았/었어요)." }
+ },
+ "Unit 8 · Weather": {
+  G1:{ m:"“Because / so.” Gives the reason for what follows.",
+       u:"Explaining why: 비가 와서 집에 있어요.",
+       f:"Stem + 아서 (ㅏ/ㅗ), 어서 (other), 해서 (하다). Tense is not put on the 아/어서 clause.",
+       n:"The second clause cannot be a command or suggestion (use -(으)니까 for that)." },
+  G2:{ m:"“Shall we ...? / Shall I ...?”",
+       u:"Suggesting something to the listener: 같이 영화 볼까요?",
+       f:"ㄹ까요 after a vowel, 을까요 after a consonant. Answer: 좋아요 / 네, 그래요." },
+  G3:{ m:"Weather expressions and ㅂ-irregular adjectives.",
+       u:"Talking about the weather: 비가 와요, 눈이 와요, 바람이 불어요, 날씨가 더워요 / 추워요.",
+       f:"ㅂ irregular: the ㅂ drops and 우 is added before an ending, so 덥다 → 더워요, 춥다 → 추워요." }
+ }
+},
+"1B": {
+ "Unit 9 · Hospital": {
+  G1:{ m:"“Please don’t ...”",
+       u:"Politely telling someone not to do something: 담배를 피우지 마세요.",
+       f:"Verb stem + 지 마세요." },
+  G2:{ m:"“I have to / must ...”",
+       u:"Obligations and necessary things: 약을 먹어야 해요.",
+       f:"Stem + 아야 (ㅏ/ㅗ) / 어야 (other) / 해야 + 해요 or 돼요 (both are used)." },
+  G3:{ m:"Describing symptoms: “My (body part) hurts.” The body part is the subject.",
+       u:"At the hospital or pharmacy: 머리가 아파요, 배가 아파요.",
+       f:"Body part + 이/가 + 아프다 → 아파요 (으-irregular: the ㅡ drops). Similar: 바쁘다 → 바빠요, 크다 → 커요, 춥다 → 추워요 (ㅂ-irregular)." }
+ },
+ "Unit 10 · Korean Life": {
+  G1:{ m:"“Can / cannot ...” (ability or possibility).",
+       u:"Saying what you can or cannot do: 한국어로 말할 수 있어요.",
+       f:"ㄹ 수 있어요 / 없어요 after a vowel, 을 수 있어요 / 없어요 after a consonant." },
+  G2:{ m:"“Know / don’t know how to ...” (a learned skill).",
+       u:"Skills you have learned: 운전할 줄 알아요? 김치를 만들 줄 몰라요.",
+       f:"ㄹ 줄 알다 / 모르다 after a vowel, 을 줄 알다 / 모르다 after a consonant.",
+       n:"Compare: -(으)ㄹ 수 있다 is about possibility or permission, -(으)ㄹ 줄 알다 is about knowing how." },
+  G3:{ m:"(이)나 = “or”. 잘 = “well”, 못 = “cannot / poorly”.",
+       u:"Offering a choice (커피나 차) and talking about skill (노래를 잘해요, 운전을 못해요).",
+       f:"이나 after a consonant, 나 after a vowel. 잘 / 못 go before the verb: 못 가요, 못해요." }
+ },
+ "Unit 11 · Transportation": {
+  G1:{ m:"“From place A to place B.”",
+       u:"Giving routes, distance and travel time: 집에서 학교까지 30분 걸려요.",
+       f:"Place + 에서 + place + 까지." },
+  G2:{ m:"“Go / come in order to ...”",
+       u:"Saying the purpose of going somewhere: 책을 사러 서점에 가요.",
+       f:"러 after a vowel, 으러 after a consonant + 가다 / 오다 (moving verbs only)." },
+  G3:{ m:"(으)로 = “by (means)” and “toward (direction)”.",
+       u:"Transport and tools (버스로 가요, 젓가락으로 먹어요) or direction (오른쪽으로 가세요).",
+       f:"로 after a vowel or ㄹ, 으로 after other consonants." }
+ },
+ "Unit 12 · Telephone": {
+  G1:{ m:"“I will do it” — a promise, decision or offer to the listener (including -아/어 볼게요, “I’ll try / check”).",
+       u:"Offering to do something: 제가 전화할게요. 찾아볼게요.",
+       f:"ㄹ게요 after a vowel, 을게요 after a consonant.",
+       n:"Only for statements about yourself (I / we), not questions." },
+  G2:{ m:"“Please do (it) for me.”",
+       u:"Polite requests: 문 좀 열어 주세요.",
+       f:"Stem + 아 (ㅏ/ㅗ) / 어 (other) / 해 + 주세요." },
+  G3:{ m:"“To someone.” Marks the person who receives something.",
+       u:"Giving, sending, calling or telling someone: 친구한테 전화해요.",
+       f:"한테 (spoken), 에게 (a bit more formal), 께 (honorific, for elders)." }
+ },
+ "Unit 13 · Clothes & Appearances": {
+  G1:{ m:"“Is / am doing ...” (action in progress) and “wearing” (a state).",
+       u:"What someone is doing right now (지금 공부하고 있어요) or is wearing (모자를 쓰고 있어요).",
+       f:"Verb stem + 고 있어요." },
+  G2:{ m:"“Looks / seems (adjective).” An impression based on what you see.",
+       u:"Commenting on how something or someone looks: 피곤해 보여요.",
+       f:"Adjective stem + 아 (ㅏ/ㅗ) / 어 (other) / 해 + 보여요." },
+  G3:{ m:"Korean uses different verbs for wearing different things.",
+       u:"Talking about clothes and accessories.",
+       f:"입다 (clothes), 신다 (shoes, socks), 쓰다 (hats, glasses, masks), 벗다 (take off any of them). 입어요 = put on; 입고 있어요 = be wearing." }
+ },
+ "Unit 14 · Invitation & Plans": {
+  G1:{ m:"“Shall we ...? / Shall I ...?” (a suggestion).",
+       u:"Inviting someone or offering to do something: 같이 갈까요?",
+       f:"ㄹ까요 after a vowel, 을까요 after a consonant." },
+  G2:{ m:"“Let’s ...” (a formal, firm suggestion).",
+       u:"Proposing something to equals or juniors: 같이 갑시다.",
+       f:"ㅂ시다 after a vowel, 읍시다 after a consonant.",
+       n:"Not used to people clearly senior to you." },
+  G3:{ m:"“Decide / promise to ...”",
+       u:"Plans and agreements: 내일 만나기로 했어요.",
+       f:"Verb stem + 기로 하다, usually in the past (했어요) for “we decided”." }
+ },
+ "Unit 15 · Family": {
+  G1:{ m:"-(으)시- shows respect to the person doing the action.",
+       u:"Talking about or to elders and superiors: 선생님이 오세요.",
+       f:"시 after a vowel, 으시 after a consonant. Polite ending: 세요 / 으세요; past: 셨어요 / 으셨어요." },
+  G2:{ m:"Special honorific words used instead of the plain ones.",
+       u:"Talking about grandparents, parents and teachers.",
+       f:"있다 → 계시다, 먹다 → 드시다, 자다 → 주무시다, 집 → 댁, 나이 → 연세, 이름 → 성함, 말 → 말씀, 생일 → 생신." },
+  G3:{ m:"“For / during (a length of time).”",
+       u:"How long something lasted: 두 시간 동안 공부했어요.",
+       f:"Duration noun + 동안. For a period: 방학 동안 (“during the vacation”)." }
+ },
+ "Unit 16 · Travel": {
+  G1:{ m:"“Have done / tried ... (before).”",
+       u:"Asking or telling about experiences: 김치를 먹어 봤어요?",
+       f:"Stem + 아 (ㅏ/ㅗ) / 어 (other) / 해 + 봤어요. Present form = “try doing”: 먹어 보세요." },
+  G2:{ m:"“If / when ...” (a condition).",
+       u:"Saying what happens, or what to do, under a condition: 시간이 있으면 같이 가요.",
+       f:"면 after a vowel, 으면 after a consonant. Nouns: (이)면." },
+  G3:{ m:"“I plan / intend to ...”",
+       u:"Talking about your plans: 여행을 가려고 해요.",
+       f:"려고 after a vowel, 으려고 after a consonant + 하다." }
+ }
+},
+"2A": {
+ "Unit 1 · Introduction": {
+  G1:{ m:"“(It / I) am called N.” Used for names, and for what something is called.",
+       u:"Introducing yourself (저는 다니엘이라고 해요) or naming things (이건 한복이라고 해요).",
+       f:"이라고 after a consonant, 라고 after a vowel + 하다 (해요 / 합니다).",
+       n:"The same pattern also quotes words: “…”라고 해요 (they say …)." },
+  G2:{ m:"“In order to ...” (purpose or intention).",
+       u:"Giving the purpose of an action: 점심을 먹으려고 식당에 갔어요.",
+       f:"려고 after a vowel (or ㄹ), 으려고 after a consonant.",
+       n:"Same subject in both clauses; the main clause can’t be a command or suggestion." },
+  G3:{ m:"“It is N, and / but ...” Gives background before the main point.",
+       u:"Describing something in two steps: 이것은 한복인데 한국의 전통 옷이에요.",
+       f:"Noun + 인데." },
+  G4:{ m:"“Do not / is not ...” (a more neutral or written negative).",
+       u:"Making verbs and adjectives negative: 먹지 않아요, 깨끗하지 않아요.",
+       f:"Stem + 지 않다 (+ tense / ending). Same meaning as 안 + verb.",
+       n:"With 하다 verbs: 운동하지 않아요 (spoken: 운동 안 해요)." }
+ },
+ "Unit 2 · Hobbies": {
+  G1:{ m:"Turns a verb into a noun: “doing / the act of doing”.",
+       u:"Talking about likes, difficulty or fun: 책을 읽는 것을 좋아해요. 춤을 추는 것이 어려워요.",
+       f:"Verb stem + 는 것 (ㄹ-stems drop ㄹ: 살다 → 사는 것, 만들다 → 만드는 것). Then add 이/가 or 을/를.",
+       n:"Adjectives like 어렵다 and 재미있다 take 이/가; verbs like 좋아하다 and 배우다 take 을/를." },
+  G2:{ m:"“A or B” between nouns.",
+       u:"Choosing between things: 김밥이나 샌드위치를 먹어요.",
+       f:"이나 after a consonant, 나 after a vowel. The 을/를 or 에 goes after the last noun." },
+  G3:{ m:"“Do A or B” between verbs.",
+       u:"Listing alternative actions: 시간이 나면 사진을 찍거나 그림을 그려요.",
+       f:"Stem + 거나. Tense goes only on the last verb." }
+ },
+ "Unit 3 · Travel Experience": {
+  G1:{ m:"“Try doing ...” / “have done ... (before).”",
+       u:"Experiences and trying things: 불고기를 먹어 봤어요? 한번 먹어 보세요.",
+       f:"Stem + 아 (ㅏ/ㅗ) / 어 (other) / 해 + 보다." },
+  G2:{ m:"“Since / because ...” A reason, often followed by a command or suggestion.",
+       u:"Giving a reason before advice: 비가 오니까 우산을 준비하세요. 여기는 도서관이니까 조용히 하세요.",
+       f:"Verbs and adjectives: 니까 after a vowel, 으니까 after a consonant (ㄹ-stems drop ㄹ; ㅂ-irregular: 추우니까). Past: 았/었으니까. Nouns: 이니까 / 니까.",
+       n:"Unlike -아/어서, it can be followed by commands (-(으)세요) and suggestions (-(으)ㅂ시다)." },
+  G3:{ m:"“For / during (a period of time).”",
+       u:"How long something lasted: 두 시간 동안 영화를 봤어요.",
+       f:"Duration noun + 동안." },
+  G4:{ m:"“After doing A, (do B).”",
+       u:"Actions in order, where the first one is finished: 손을 씻고 나서 밥을 먹어요.",
+       f:"Stem + 고 나서. No change for consonants or vowels." }
+ },
+ "Unit 4 · Shopping": {
+  G1:{ m:"“I think / it seems that ...” A guess based on what you see or sense; also softens an opinion.",
+       u:"Giving an impression: 기분이 좋은 것 같아요. 저 사람은 학생인 것 같아요.",
+       f:"Verbs: 는 것 같다. Adjectives: (으)ㄴ 것 같다. Nouns: 인 것 같다." },
+  G2:{ m:"“Than.” Compares two things.",
+       u:"Comparisons: 오렌지가 귤보다 커요.",
+       f:"The thing compared against + 보다 (often with 더 or 훨씬)." },
+  G3:{ m:"A verb that describes a noun in the past: “the N that (I) did”.",
+       u:"Naming something by what happened to it: 어제 읽은 책이 재미있었어요.",
+       f:"Verb stem + 은 (after a consonant) / ㄴ (after a vowel) + noun. ㄹ-stems drop ㄹ: 만든." },
+  G4:{ m:"(으)로 = “by / with (a tool or means)”.",
+       u:"Saying how you do something: 볼펜으로 그려요, 카드로 사요, 지하철로 가요.",
+       f:"로 after a vowel or ㄹ, 으로 after other consonants." }
+ },
+ "Unit 5 · Post Offices & Banks": {
+  G1:{ m:"A softening sentence ending that gives background and invites a reply.",
+       u:"Making polite requests or explanations: 소포를 보내러 왔는데요. 사이즈가 좀 작은데요.",
+       f:"Verbs: 는데요. Adjectives: (으)ㄴ데요 (은데요 after a consonant, ㄴ데요 after a vowel). Nouns: 인데요." },
+  G2:{ m:"“Probably will be / must be.” A guess about the future or something unknown.",
+       u:"Predicting: 출근 시간에는 길이 막힐 거예요.",
+       f:"ㄹ 거예요 after a vowel, 을 거예요 after a consonant.",
+       n:"Same form as the future “will”; the context shows which meaning is used." },
+  G3:{ m:"Verbs and adjectives ending in 르 change their stem before 아/어.",
+       u:"모르다, 다르다, 빠르다, 부르다, 누르다, 오르다.",
+       f:"Drop ㅡ and add ㄹ to the previous syllable: 모르다 → 몰라요, 다르다 → 달라요, 빠르다 → 빨라요; with ㅏ/ㅗ before 르 use 라, otherwise 러: 누르다 → 눌러요, 부르다 → 불러요." },
+  G4:{ m:"“All you need to do is ...” / “it’s fine if you ...”",
+       u:"Giving simple instructions: 카드로 내면 돼요. 전화번호만 쓰면 돼요.",
+       f:"면 after a vowel, 으면 after a consonant + 되다." }
+ },
+ "Unit 6 · Daily Routine": {
+  G1:{ m:"“Every / each ...”",
+       u:"Repeated actions: 토요일마다 청소를 해요. 나라마다 문화가 달라요.",
+       f:"Noun + 마다. No change for consonants or vowels." },
+  G2:{ m:"“I will do it.” A promise, offer or decision made at the moment of speaking.",
+       u:"Offering to do something: 제가 청소기를 돌릴게요.",
+       f:"ㄹ게요 after a vowel, 을게요 after a consonant." },
+  G3:{ m:"“Before doing ...”",
+       u:"Saying what comes first: 밥을 먹기 전에 손을 씻어요.",
+       f:"Verb stem + 기 전에. The first verb never takes a tense. With nouns: 식사 전에." },
+  G4:{ m:"“After doing ...”",
+       u:"Saying what happens afterward: 점심을 먹은 후에 약을 먹어요.",
+       f:"은 후에 after a consonant, ㄴ 후에 after a vowel. ㄹ-stems drop ㄹ: 만든 후에." }
+ },
+ "Unit 7 · Getting Directions": {
+  G1:{ m:"“I wonder if ...? / Do you think ...?” Asks for a guess or opinion about something.",
+       u:"Wondering: 내일 날씨가 좋을까요? 이 책이 어려울까요?",
+       f:"ㄹ까요 after a vowel, 을까요 after a consonant.",
+       n:"Different from “Shall we ...?”, which suggests doing something together." },
+  G2:{ m:"“I think it will ... / it seems that it will be ...” A guess about the future or something unseen.",
+       u:"Predicting: 비가 올 것 같아요. 저 사람은 학생일 것 같아요.",
+       f:"Verbs and adjectives: ㄹ 것 같다 / 을 것 같다. Nouns: 일 것 같다." },
+  G3:{ m:"“Know / don’t know whether (or what, where, how) ...”",
+       u:"Embedding a question inside a sentence: 도서관이 어디인지 아세요? 어떻게 가는지 몰라요.",
+       f:"Verbs: 는지. Adjectives: (으)ㄴ지. Nouns: 인지. Often with 뭐, 어디, 언제, 어떻게, 왜." },
+  G4:{ m:"“While doing A, (then) B.” The first action is interrupted or changes into another.",
+       u:"A change in the middle of an action: 책을 읽다가 잤어요. 학교에 가다가 친구를 만났어요.",
+       f:"Verb stem + 다가. Same subject in both clauses." }
+ },
+ "Unit 8 · Gathering": {
+  G1:{ m:"“Decide to ...”",
+       u:"Plans and decisions: 점심에 김밥을 먹기로 했어요.",
+       f:"Verb stem + 기로 하다 (usually 했어요 for “we decided”)." },
+  G2:{ m:"“I’m thinking of ...” An idea that is not decided yet.",
+       u:"Talking about vague plans: 저녁에 피자를 먹을까 해요.",
+       f:"ㄹ까 하다 after a vowel, 을까 하다 after a consonant." },
+  G3:{ m:"A verb that describes a noun in the future: “the N that (I) will do”.",
+       u:"Talking about upcoming things: 내일 아침에 먹을 빵을 사 오세요.",
+       f:"Verb stem + ㄹ (after a vowel) / 을 (after a consonant) + noun." },
+  G4:{ m:"“Since I will ... / since it will surely ...” A reason based on a promise or expectation.",
+       u:"Reassuring or advising: 제가 도와줄 테니까 걱정하지 마세요. 비가 올 테니까 우산을 가져가세요.",
+       f:"ㄹ 테니까 after a vowel, 을 테니까 after a consonant. The second clause is usually a command or suggestion." }
+ },
+ "Unit 9 · Healthy Life": {
+  G1:{ m:"“Looks (adjective).” An impression based on appearance.",
+       u:"Describing how something or someone looks: 기분이 좋아 보여요. 앞머리가 있으니까 어려 보여요.",
+       f:"Adjective stem + 아 (ㅏ/ㅗ) / 어 (other) / 해 + 보이다." },
+  G2:{ m:"“How about doing ...?” A suggestion or piece of advice.",
+       u:"Giving advice: 머리가 아파요. → 두통약을 먹는 게 어때요?",
+       f:"Verb stem + 는 게 어때요? (게 = 것이).",
+       n:"Often used with 한번 and 아/어 보다: 한번 가 보는 게 어때요?" },
+  G3:{ m:"Verbs whose stem ends in ㅅ lose the ㅅ before a vowel.",
+       u:"낫다 (to recover), 짓다 (to build), 붓다 (to swell), 젓다 (to stir).",
+       f:"낫다 → 나아요, 짓다 → 지어요, 붓다 → 부어요, 젓다 → 저어요.",
+       n:"Regular ㅅ verbs keep the ㅅ: 웃다 → 웃어요, 씻다 → 씻어요." },
+  G4:{ m:"“I think (someone) did ...” A guess about the past based on evidence.",
+       u:"Guessing what happened: 아이가 아이스크림을 먹은 것 같아요.",
+       f:"Verb stem + 은 것 같다 (after a consonant) / ㄴ 것 같다 (after a vowel)." }
+ }
+}
+};
+
 const BOOKS = {
   "1A": {
     label: "1A",
@@ -1826,6 +2346,7 @@ const sealStamp = document.getElementById('sealStamp');
 /* ---------------- INIT & NAVIGATION ---------------- */
 function init(){
   setupBookCards();
+  setupRef();
   populateUnitDropdowns();
   setupMenuCards();
   setupTabs();
@@ -1893,8 +2414,247 @@ function setupMenuCards(){
   });
 }
 
+/* ---------------- REFERENCE VIEWS: ALL WORDS / ALL GRAMMAR ---------------- */
+const refView = document.getElementById('refView');
+const refBody = document.getElementById('refBody');
+const refSearch = document.getElementById('refSearch');
+const refChips = document.getElementById('refChips');
+const refCount = document.getElementById('refCount');
+const refToggleAll = document.getElementById('refToggleAll');
+
+let refMode = null;        // 'words' | 'grammar'
+let refBook = 'ALL';       // 'ALL' or a book key
+let refOpenAll = false;    // are all units expanded?
+let refDetails = [];       // every <details> currently on screen
+
+function mkEl(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+
+// Particles / endings that attach to the previous word without a space when a drill sentence is shown in full.
+const ATTACH = new Set(['은','는','이','가','을','를','에','에서','의','하고','으로','로','한테','에게','께','이나','나',
+  '까지','부터','도','만','이라고','라고','이에요','예요','이에요?','예요?','이었어요','서']);
+
+function buildSentence(slots){
+  let out = '';
+  slots.forEach((slotChoices, i) => {
+    const c = slotChoices.find(x => x.ok);
+    if(!c) return;
+    if(i > 0 && !(c.isParticle && ATTACH.has(c.t))) out += ' ';
+    out += c.t;
+  });
+  return out;
+}
+
+function grammarNoteFor(book, unit, topic){
+  const id = topic.split(':')[0];
+  return (GRAMMAR_NOTES[book] && GRAMMAR_NOTES[book][unit] && GRAMMAR_NOTES[book][unit][id]) || null;
+}
+
+function countAllWords(){
+  let n = 0;
+  Object.keys(BOOKS).forEach(b => Object.keys(BOOKS[b].units).forEach(u => { if(u !== ALL_LABEL) n += BOOKS[b].units[u].length; }));
+  return n;
+}
+function countAllGrammar(){
+  let n = 0;
+  Object.keys(BOOKS).forEach(b => Object.keys(BOOKS[b].grammar).forEach(u => { if(u !== ALL_LABEL) n += Object.keys(BOOKS[b].grammar[u]).length; }));
+  return n;
+}
+
+function makeUnitDetails(title, countText, open){
+  const d = mkEl('details', 'ref-unit');
+  d.open = open;
+  const s = mkEl('summary');
+  s.appendChild(mkEl('span', 'ttl', title));
+  s.appendChild(mkEl('span', 'n', countText));
+  d.appendChild(s);
+  refDetails.push(d);
+  return d;
+}
+
+function makeBookHeader(book, countText){
+  const h = mkEl('div', 'ref-book');
+  const h2 = mkEl('h2');
+  h2.appendChild(mkEl('span', 'kr', book));
+  h2.appendChild(mkEl('span', 'meta', BOOKS[book].blurb + ' · ' + countText));
+  h.appendChild(h2);
+  return h;
+}
+
+function renderRef(){
+  refBody.innerHTML = '';
+  refDetails = [];
+  const q = (refSearch.value || '').trim().toLowerCase();
+  const open = !!q || refOpenAll;
+  let shown = 0;
+
+  Object.keys(BOOKS).filter(b => refBook === 'ALL' || b === refBook).forEach(book => {
+    const wrap = mkEl('div', 'ref-book-section');
+    let bookShown = 0;
+
+    if(refMode === 'words'){
+      Object.keys(BOOKS[book].units).forEach(unit => {
+        if(unit === ALL_LABEL) return;
+        const list = BOOKS[book].units[unit];
+        const hits = q ? list.filter(w => w[0].toLowerCase().includes(q) || w[1].toLowerCase().includes(q)) : list;
+        if(!hits.length) return;
+        const d = makeUnitDetails(unit, q ? hits.length + ' of ' + list.length : String(list.length), open);
+        const grid = mkEl('div', 'word-grid');
+        hits.forEach(w => {
+          const row = mkEl('div', 'word-row');
+          row.appendChild(mkEl('span', 'kr', w[0]));
+          row.appendChild(mkEl('span', 'en', w[1]));
+          grid.appendChild(row);
+        });
+        d.appendChild(grid);
+        wrap.appendChild(d);
+        bookShown += hits.length;
+      });
+    } else {
+      Object.keys(BOOKS[book].grammar).forEach(unit => {
+        if(unit === ALL_LABEL) return;
+        const topics = BOOKS[book].grammar[unit];
+        const cards = [];
+        Object.keys(topics).forEach(topic => {
+          const note = grammarNoteFor(book, unit, topic);
+          const sentences = topics[topic];
+          // two fixed examples from the drill data (first and middle sentence)
+          const picks = [];
+          if(sentences.length){ picks.push(sentences[0]); }
+          if(sentences.length > 2){ picks.push(sentences[Math.floor(sentences.length / 2)]); }
+          else if(sentences.length === 2){ picks.push(sentences[1]); }
+          const examples = picks.map(s => ({ ko: buildSentence(s.slots), en: s.en }));
+
+          if(q){
+            const hay = [topic, note ? note.m + ' ' + note.u + ' ' + note.f + ' ' + (note.n || '') : '',
+                         examples.map(e => e.ko + ' ' + e.en).join(' ')].join(' ').toLowerCase();
+            if(!hay.includes(q)) return;
+          }
+          cards.push({ topic, note, examples });
+        });
+        if(!cards.length) return;
+
+        const d = makeUnitDetails(unit, q ? cards.length + ' of ' + Object.keys(topics).length : String(cards.length), open);
+        cards.forEach(c => {
+          const card = mkEl('div', 'gcard');
+          card.appendChild(mkEl('h4', null, c.topic));
+          const dl = mkEl('dl');
+          const row = (label, text) => { dl.appendChild(mkEl('dt', null, label)); dl.appendChild(mkEl('dd', null, text)); };
+          if(c.note){
+            row('Meaning', c.note.m);
+            row('When to use', c.note.u);
+            row('Form', c.note.f);
+            if(c.note.n) row('Note', c.note.n);
+          }
+          dl.appendChild(mkEl('dt', null, 'Examples'));
+          const dd = mkEl('dd');
+          c.examples.forEach(e => {
+            const ex = mkEl('div', 'gex');
+            ex.appendChild(mkEl('span', 'ko', e.ko));
+            ex.appendChild(mkEl('span', 'en', e.en));
+            dd.appendChild(ex);
+          });
+          dl.appendChild(dd);
+          card.appendChild(dl);
+
+          const btn = mkEl('button', 'btn practice', 'Practice this →');
+          btn.addEventListener('click', () => practiceGrammar(book, unit, c.topic));
+          card.appendChild(btn);
+          d.appendChild(card);
+        });
+        wrap.appendChild(d);
+        bookShown += cards.length;
+      });
+    }
+
+    if(bookShown){
+      refBody.appendChild(makeBookHeader(book, bookShown + (refMode === 'words' ? ' words' : ' grammar points')));
+      refBody.appendChild(wrap);
+      shown += bookShown;
+    }
+  });
+
+  if(!shown){
+    refBody.appendChild(mkEl('div', 'ref-empty', 'Nothing found. Try a different spelling, or clear the search.'));
+  }
+  refCount.textContent = shown + (refMode === 'words' ? ' words' : ' grammar points') + (q ? ' found' : '');
+  refToggleAll.textContent = refOpenAll ? 'Collapse all' : 'Expand all';
+}
+
+function renderRefChips(){
+  refChips.innerHTML = '';
+  ['ALL'].concat(Object.keys(BOOKS)).forEach(b => {
+    const chip = mkEl('button', 'ref-chip' + (refBook === b ? ' active' : ''), b === 'ALL' ? 'All books' : b);
+    chip.addEventListener('click', () => { refBook = b; renderRefChips(); renderRef(); });
+    refChips.appendChild(chip);
+  });
+}
+
+function openRef(mode){
+  refMode = mode;
+  refBook = 'ALL';
+  refOpenAll = false;
+  refSearch.value = '';
+  refSearch.placeholder = mode === 'words' ? 'Search words (Korean or English)…' : 'Search grammar (e.g. 테니까, because, honorific)…';
+
+  document.getElementById('bookBadge').textContent = mode === 'words' ? '語' : '法';
+  document.getElementById('titleText').textContent = mode === 'words' ? 'All Words' : 'All Grammar';
+  document.getElementById('subText').textContent = mode === 'words'
+    ? countAllWords() + ' words from ' + Object.keys(BOOKS).length + ' books, sorted by book and unit'
+    : countAllGrammar() + ' grammar points, sorted by book and unit';
+
+  bookMenu.style.display = 'none';
+  startMenu.style.display = 'none';
+  cardShell.style.display = 'none';
+  tabsRow.style.display = 'none';
+  refView.style.display = 'block';
+
+  renderRefChips();
+  renderRef();
+  window.scrollTo(0, 0);
+}
+
+function closeRef(){
+  refView.style.display = 'none';
+  bookMenu.style.display = 'block';
+  document.getElementById('bookBadge').textContent = '1A';
+  document.getElementById('titleText').textContent = 'Vocabulary & Grammar Quiz';
+  document.getElementById('subText').textContent = 'Choose a book to get started';
+}
+
+// "Practice this" on a grammar card: open the Grammar drill for exactly that topic.
+function practiceGrammar(book, unit, topic){
+  refView.style.display = 'none';
+  selectBook(book);
+  currentUnit = unit;
+  populateUnitDropdowns();
+  updateGrammarTopics();
+  switchMode('grammar');
+  grammarTopicSelect.value = topic;
+  currentGrammarTopic = topic;
+  startGrammarPractice();
+  window.scrollTo(0, 0);
+}
+
+function setupRef(){
+  document.querySelectorAll('#bookMenu .menu-card[data-ref]').forEach(card => {
+    card.addEventListener('click', () => openRef(card.dataset.ref));
+  });
+  document.getElementById('refBack').addEventListener('click', closeRef);
+  refSearch.addEventListener('input', renderRef);
+  refToggleAll.addEventListener('click', () => {
+    refOpenAll = !refOpenAll;
+    refDetails.forEach(d => { d.open = refOpenAll; });
+    refToggleAll.textContent = refOpenAll ? 'Collapse all' : 'Expand all';
+  });
+}
+
 function setupBookCards(){
-  document.querySelectorAll('#bookMenu .menu-card').forEach(card => {
+  document.querySelectorAll('#bookMenu .menu-card[data-book]').forEach(card => {
     card.addEventListener('click', () => {
       selectBook(card.dataset.book);
     });
