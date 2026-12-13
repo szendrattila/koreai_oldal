@@ -2,11 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>서울대 한국어 1A · 1B Vocabulary &amp; Grammar Practice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ece3cd">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SNU Korean">
+<title>서울대 한국어 1A · 1B · 2A Vocabulary &amp; Grammar Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink:#211c15;
@@ -63,7 +67,7 @@
     border-radius:8px 8px 0 0; cursor:pointer; color:var(--ink-soft); position:relative; top:1px;
     transition:background .15s ease, color .15s ease;
   }
-  .tab:hover{ color:var(--ink); }
+  @media (hover:hover){ .tab:hover{ color:var(--ink); } }
   .tab.active{ background:var(--paper); color:var(--seal); font-weight:600; box-shadow: 0 -6px 14px -10px rgba(33,28,21,0.35); }
 
   .card-shell{ background:var(--paper); border:1px solid var(--line); border-radius:4px 16px 16px 16px; box-shadow:var(--shadow); padding:26px; }
@@ -84,10 +88,10 @@
     background:var(--paper-2); color:var(--ink); padding:10px 16px; border-radius:8px; cursor:pointer;
     transition:transform .08s ease, background .15s ease;
   }
-  .btn:hover{ background:var(--paper-3); }
+  @media (hover:hover){ .btn:hover{ background:var(--paper-3); } }
   .btn:active{ transform:translateY(1px) scale(.98); }
   .btn.primary{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
-  .btn.primary:hover{ background:#332c22; }
+  @media (hover:hover){ .btn.primary:hover{ background:#332c22; } }
 
   /* ---------- MATCH MODE ---------- */
   .match-status{ display:flex; justify-content:center; gap:22px; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink-soft); margin-bottom:16px; }
@@ -102,7 +106,7 @@
     transition:background .15s ease, border-color .15s ease, transform .08s ease;
   }
   .match-item.kr{ font-family:'Noto Serif KR', serif; font-weight:500; }
-  .match-item:hover{ background:var(--paper-3); }
+  @media (hover:hover){ .match-item:hover{ background:var(--paper-3); } }
   .match-item.selected{ background:var(--gold); color:#2b2210; border-color:var(--gold); }
   .match-item.correct{ background:rgba(76,107,82,0.2); border-color:var(--jade); color:#2d4030; cursor:default; }
   .match-item.wrong{ background:rgba(171,55,41,0.18); border-color:var(--seal); animation:shake .3s ease; }
@@ -116,7 +120,7 @@
   .options{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
   @media(max-width:520px){ .options{ grid-template-columns:1fr; } }
   .option{ font-family:'Spectral', serif; font-size:15px; text-align:left; padding:14px 16px; border-radius:10px; border:1px solid var(--line); background:var(--paper-2); cursor:pointer; transition:background .15s ease, border-color .15s ease; }
-  .option:hover{ background:var(--paper-3); }
+  @media (hover:hover){ .option:hover{ background:var(--paper-3); } }
   .option.correct{ background:rgba(76,107,82,0.18); border-color:var(--jade); color:#2d4030; font-weight:600; }
   .option.wrong{ background:rgba(171,55,41,0.14); border-color:var(--seal); color:var(--seal-dark); }
   .option[disabled]{ cursor:default; }
@@ -152,7 +156,7 @@
   .chip.particle-chip{
     background:var(--paper-3); border-color:var(--gold); font-weight:600; border-radius:999px; padding:6px 12px;
   }
-  .chip:hover{ background:var(--paper-3); }
+  @media (hover:hover){ .chip:hover{ background:var(--paper-3); } }
   .chip.wrong{ background:rgba(171,55,41,0.18); border-color:var(--seal); color:var(--seal-dark); animation:shake .3s ease; }
   .chip.spent{ opacity:0; pointer-events:none; transform:scale(0.8); }
   .grammar-complete{ text-align:center; font-family:'Noto Serif KR', serif; font-weight:600; font-size:16px; color:var(--jade); margin-bottom:14px; min-height:20px; }
@@ -182,7 +186,7 @@
     box-shadow:var(--shadow); padding:24px 20px; cursor:pointer; text-align:left;
     transition:transform .12s ease, box-shadow .12s ease;
   }
-  .menu-card:hover{ transform:translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 16px 30px -16px rgba(33,28,21,0.55); }
+  @media (hover:hover){ .menu-card:hover{ transform:translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 16px 30px -16px rgba(33,28,21,0.55); } }
   .menu-card .icon{
     width:44px; height:44px; border-radius:50%; border:2px solid var(--seal); color:var(--seal);
     display:flex; align-items:center; justify-content:center; font-family:'Noto Serif KR', serif;
@@ -196,7 +200,7 @@
     font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.03em; border:1px solid var(--line);
     background:transparent; color:var(--ink-soft); padding:9px 14px; border-radius:8px; cursor:pointer; margin-bottom:14px;
   }
-  .back-btn:hover{ color:var(--ink); background:var(--paper-2); }
+  @media (hover:hover){ .back-btn:hover{ color:var(--ink); background:var(--paper-2); } }
 
   footer{ text-align:center; margin-top:26px; font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-soft); }
 
@@ -208,7 +212,7 @@
   .ref-bar input[type=search]{ flex:1 1 240px; min-width:0; font-family:'Spectral', serif; font-size:15px; background:var(--paper-2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; color:var(--ink); }
   .ref-chips{ display:flex; gap:6px; flex-wrap:wrap; }
   .ref-chip{ font-family:'JetBrains Mono', monospace; font-size:11px; border:1px solid var(--line); background:transparent; color:var(--ink-soft); padding:7px 12px; border-radius:999px; cursor:pointer; }
-  .ref-chip:hover{ background:var(--paper-2); color:var(--ink); }
+  @media (hover:hover){ .ref-chip:hover{ background:var(--paper-2); color:var(--ink); } }
   .ref-chip.active{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .ref-count{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-soft); margin-left:auto; }
   .ref-book{ margin:24px 0 6px; padding-bottom:6px; border-bottom:2px solid var(--seal); }
@@ -236,6 +240,113 @@
   .gcard .practice{ margin-top:12px; }
   .ref-empty{ text-align:center; color:var(--ink-soft); font-style:italic; padding:40px 0; }
   @media(max-width:560px){ .gcard dl{ grid-template-columns:1fr; } .gcard dt{ padding-top:8px; } }
+
+  /* ================= MOBILE / TOUCH FRIENDLINESS ================= */
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body{ min-height:100vh; min-height:100dvh; }
+  button, select, input, summary, .tab, .menu-card, .option, .match-item, .chip, .back-btn, .ref-chip{
+    touch-action:manipulation; -webkit-tap-highlight-color:rgba(171,55,41,0.14);
+  }
+  :focus-visible{ outline:2px solid var(--seal); outline-offset:2px; }
+  .match-item:active, .option:active, .chip:active, .tab:active, .ref-chip:active{ transform:scale(.98); }
+  .menu-card:active{ transform:scale(.99); }
+  #bookBadge:empty{ display:none; }
+  @media(min-width:561px){ #grammarMenuCard{ grid-column:span 2; } }
+
+  /* every touch device (phones AND tablets): comfortably large tap targets, no iOS zoom-on-focus */
+  @media (pointer:coarse), (max-width:600px){
+    select, input[type=search], .ref-bar input[type=search]{ font-size:16px; min-height:46px; }
+    .btn, .back-btn{ min-height:44px; font-size:13px; }
+    .dir-toggle button{ min-height:44px; padding:8px 16px; font-size:12px; }
+    .tab{ min-height:44px; }
+    .chip{ min-height:46px; }
+    .ref-chip{ min-height:44px; padding:10px 14px; font-size:12px; }
+    details.ref-unit > summary{ min-height:48px; }
+    .gcard .practice{ min-height:44px; }
+    .slot-filled{ min-height:44px; display:inline-flex; align-items:center; }
+    .match-item{ min-height:48px; }
+    .option{ min-height:52px; }
+    /* no micro text on a touch screen (landscape phones and tablets included) */
+    .eyebrow, .ref-label, footer, .menu-unit-row label, .match-col-label, .quiz-prompt .tag, .grammar-prompt .tag,
+    .grammar-answer .placeholder, .grammar-bank-label, .ref-count, .ref-book h2 .meta, details.ref-unit > summary .n, .gcard dt{ font-size:12px; }
+  }
+
+  /* phones */
+  @media (max-width:600px){
+    body{ padding:max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    .eyebrow{ font-size:12px; letter-spacing:0.12em; margin-bottom:6px; }
+    h1{ font-size:clamp(21px, 6vw, 30px); }
+    .sub{ font-size:14px; }
+    .stitch{ margin:14px auto 16px; }
+    .card-shell{ padding:14px; }
+
+    /* start menus: compact horizontal cards so all five fit without long scrolling */
+    .menu-cards{ gap:10px; }
+    .menu-card{ display:grid; grid-template-columns:44px 1fr; column-gap:14px; align-items:center; padding:14px; }
+    .menu-card .icon{ grid-row:1 / span 2; margin-bottom:0; }
+    .menu-card h3{ font-size:18px; margin:0 0 2px; }
+    .menu-card p{ font-size:13.5px; line-height:1.4; grid-column:2; }
+    .ref-label{ font-size:12px; margin:18px 0 8px; }
+    .menu-unit-row{ flex-direction:column; align-items:stretch; margin-top:16px; }
+    .menu-unit-row label{ font-size:12px; }
+
+    /* tabs: three equal, full-width, easy to hit */
+    .tabs{ gap:4px; flex-wrap:nowrap; }
+    .tab{ flex:1 1 0; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px 4px; font-size:12px; letter-spacing:0.02em; line-height:1.2; }
+
+    /* controls */
+    .controls-row{ flex-direction:column; align-items:stretch; gap:10px; margin-bottom:14px; }
+    .select-group{ flex-direction:column; align-items:stretch; width:100%; }
+    select{ max-width:none; width:100%; }
+    .dir-toggle{ width:100%; }
+    .dir-toggle button{ flex:1; }
+
+    /* match: keep Korean and English side by side so you never scroll between them */
+    .match-grid{ grid-template-columns:1fr 1fr; gap:10px; }
+    .match-col{ gap:8px; }
+    .match-item{ min-height:56px; padding:10px; font-size:14px; line-height:1.25; display:flex; align-items:center; overflow-wrap:anywhere; }
+    .match-item.kr{ font-size:17px; }
+    .match-col-label{ font-size:12px; }
+    .match-status{ gap:16px; }
+
+    /* quiz */
+    .option{ min-height:54px; padding:14px; font-size:16px; display:flex; align-items:center; }
+    .quiz-prompt .tag, .grammar-prompt .tag{ font-size:12px; }
+    .btn-row{ gap:8px; }
+    .btn-row .btn{ flex:1 1 130px; }
+
+    /* grammar */
+    .chip{ padding:10px 14px; font-size:17px; }
+    .chip.particle-chip{ padding:10px 16px; }
+    .grammar-bank{ gap:10px; }
+    .grammar-answer .placeholder, .grammar-bank-label{ font-size:12px; }
+    .slot-filled{ font-size:18px; }
+
+    /* reference screens */
+    .ref-bar{ gap:8px; }
+    .ref-bar input[type=search]{ flex:1 1 100%; }
+    .ref-chips{ flex:1 1 100%; }
+    .ref-chip{ flex:1 1 auto; text-align:center; }
+    .ref-bar .btn{ flex:1 1 auto; }
+    .ref-count{ margin-left:0; width:100%; text-align:right; font-size:12px; }
+    .ref-book h2{ font-size:22px; }
+    .ref-book h2 .meta, details.ref-unit > summary .n{ font-size:12px; }
+    .word-grid{ grid-template-columns:1fr; padding:2px 2px 12px; }
+    .word-row{ padding:10px 2px; }
+    .gcard{ padding:12px; }
+    .gcard dt{ font-size:12px; }
+    .gcard .practice{ width:100%; }
+    footer{ font-size:12px; }
+  }
+
+  /* phone held sideways: save vertical space */
+  @media (max-height:480px) and (orientation:landscape){
+    body{ padding-top:10px; }
+    h1{ font-size:22px; }
+    .stitch{ display:none; }
+    .eyebrow{ display:none; }
+  }
+
   @media (prefers-reduced-motion: reduce){ .btn, .option, .match-item, .seal-stamp{ transition:none !important; animation:none !important; } }
 </style>
 </head>
@@ -246,7 +357,7 @@
 <div class="wrap">
   <header>
     <div class="eyebrow" id="eyebrowText">서울대학교 한국어 · SNU Korean</div>
-    <h1><span class="kr" id="bookBadge">1A</span> <span id="titleText">Vocabulary &amp; Grammar Quiz</span></h1>
+    <h1><span class="kr" id="bookBadge"></span> <span id="titleText">Vocabulary &amp; Grammar Quiz</span></h1>
     <div class="sub" id="subText">Choose a book to get started</div>
   </header>
 
@@ -297,7 +408,7 @@
     <button class="back-btn" id="refBack" style="position:static; margin-bottom:14px;">← Main menu</button>
     <div class="card-shell">
       <div class="ref-bar">
-        <input id="refSearch" type="search" aria-label="Search" placeholder="Search…" autocomplete="off">
+        <input id="refSearch" type="search" aria-label="Search" placeholder="Search…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <div class="ref-chips" id="refChips"></div>
         <button class="btn" id="refToggleAll">Expand all</button>
         <span class="ref-count" id="refCount"></span>
@@ -319,7 +430,7 @@
         <h3>Multiple Choice</h3>
         <p>One term, four options. Pick the right meaning — switch direction (한→EN / EN→한) any time.</p>
       </div>
-      <div class="menu-card" data-mode="grammar" id="grammarMenuCard" style="grid-column: span 2;">
+      <div class="menu-card" data-mode="grammar" id="grammarMenuCard">
         <div class="icon">文</div>
         <h3>Grammar Practice</h3>
         <p id="grammarMenuBlurb">Select specific grammar practices within each unit. Grammar particles (은/는, 이/가, 을/를, 에, 에서 ...) are separated!</p>
@@ -331,7 +442,7 @@
     </div>
   </section>
 
-  <div class="tabs" id="tabsRow" style="display:none;">
+  <div class="tabs" id="tabsRow" role="tablist" aria-label="Practice mode" style="display:none;">
     <div class="tab active" data-mode="match">Match</div>
     <div class="tab" data-mode="quiz">Multiple Choice</div>
     <div class="tab" data-mode="grammar">Grammar</div>
@@ -352,11 +463,11 @@
 
     <!-- MATCH -->
     <section id="panel-match">
-      <div class="match-status">
+      <div class="match-status" aria-live="polite">
         <span>pairs: <b id="matchDone">0</b>/<span id="matchTotal">8</span></span>
         <span>mistakes: <b id="matchMistakes">0</b></span>
       </div>
-      <div class="round-complete" id="roundComplete">✓ 다 맞혔어요! Round complete</div>
+      <div class="round-complete" id="roundComplete" role="status">✓ 다 맞혔어요! Round complete</div>
       <div class="match-grid">
         <div>
           <div class="match-col-label">Korean</div>
@@ -383,7 +494,7 @@
         <button class="btn" id="quizSkip">⤮ New question</button>
         <button class="btn primary" id="quizNext" style="display:none;">Next question →</button>
       </div>
-      <div class="score-line">
+      <div class="score-line" aria-live="polite">
         <span>score: <b id="quizScore">0</b>/<span id="quizAsked">0</span></span>
         <span>accuracy: <b id="quizAcc">—</b></span>
       </div>
@@ -398,7 +509,7 @@
       <div class="grammar-answer" id="grammarAnswer">
         <span class="placeholder" id="grammarPlaceholder">tap words &amp; particles below, in order →</span>
       </div>
-      <div class="grammar-complete" id="grammarComplete"></div>
+      <div class="grammar-complete" id="grammarComplete" role="status" aria-live="polite"></div>
       <div class="grammar-bank-label">Word &amp; Particle Bank · select correct particles</div>
       <div class="grammar-bank" id="grammarBank"></div>
       <div class="btn-row">
@@ -406,7 +517,7 @@
         <button class="btn" id="grammarReveal">Show answer</button>
         <button class="btn primary" id="grammarNext" style="display:none;">Next sentence →</button>
       </div>
-      <div class="score-line">
+      <div class="score-line" aria-live="polite">
         <span>completed: <b id="grammarDone">0</b></span>
         <span>mistakes: <b id="grammarMistakes">0</b></span>
       </div>
@@ -1117,7 +1228,7 @@ const GRAMMAR_UNITS = {
     { en:"This is Minjun's book.", slots:[ W("이거"), P("는","은"), W("민준 씨"), P("의","를"), W("책"), P("이에요","예요") ] },
     { en:"That is Sora's cell phone.", slots:[ W("그거"), P("는","은"), W("소라 씨"), P("의","가"), W("휴대폰"), P("이에요","예요") ] },
     { en:"This pencil is Yujin's pencil.", slots:[ W("이 연필"), P("은","는"), W("유진 씨"), P("의","를"), W("연필"), P("이에요","예요") ] },
-    { en:"That over there is my computer.", slots:[ W("저거"), P("는","은"), W("제"), P("의","가"), W("컴퓨터"), P("예요","이에요") ] },
+    { en:"That over there is my computer.", slots:[ W("저거"), P("는","은"), W("저"), P("의","가"), W("컴퓨터"), P("예요","이에요") ] },
     { en:"This is Michael's desk.", slots:[ W("이거"), P("는","은"), W("마이클 씨"), P("의","를"), W("책상"), P("이에요","예요") ] },
     { en:"That is my room.", slots:[ W("그거"), P("는","은"), W("제 방"), P("이에요","예요") ] }
   ],
@@ -1410,7 +1521,7 @@ const GRAMMAR_UNITS_1B = {
     { en:"Please go that way over there.", slots:[ W("저쪽"), P("으로", "로"), W("가세요") ] },
     { en:"I write with a pen.", slots:[ W("펜"), P("으로", "로"), W("써요") ] },
     { en:"I pay with a card.", slots:[ W("카드"), P("로", "으로"), W("계산해요") ] },
-    { en:"Please go straight in this direction.", slots:[ W("그쪽"), P("으로", "로"), W("직진하세요") ] },
+    { en:"Please go straight that way.", slots:[ W("그쪽"), P("으로", "로"), W("직진하세요") ] },
     { en:"I go on foot (by foot).", slots:[ W("걸어"), P("서", "로"), W("가요") ] },
     { en:"I eat with a spoon.", slots:[ W("숟가락"), P("으로", "로"), W("먹어요") ] }
   ]
@@ -1458,7 +1569,7 @@ const GRAMMAR_UNITS_1B = {
     { en:"I give bread to my younger sibling.", slots:[ W("동생"), P("한테", "에서"), W("빵을 줘요") ] },
     { en:"I ask a question to the teacher.", slots:[ W("선생님"), P("께", "한테"), W("질문해요") ] },
     { en:"I speak to my friend.", slots:[ W("친구"), P("한테", "에서"), W("이야기해요") ] },
-    { en:"I send a letter to my parents.", slots:[ W("부모님"), P("께", "에게"), W("편지를 써요") ] },
+    { en:"I write a letter to my parents.", slots:[ W("부모님"), P("께", "에게"), W("편지를 써요") ] },
     { en:"I give water to the cat.", slots:[ W("고양이"), P("한테", "에서"), W("물을 줘요") ] },
     { en:"I give a book to Mina.", slots:[ W("미나 씨"), P("에게", "에서"), W("책을 줘요") ] },
     { en:"I ask a favor of Minjun.", slots:[ W("민준 씨"), P("한테", "에서"), W("부탁해요") ] },
@@ -1475,7 +1586,7 @@ const GRAMMAR_UNITS_1B = {
     { en:"I am wearing glasses.", slots:[ W("안경을"), P("쓰고 있어요", "썼어요") ] },
     { en:"She is wearing a pretty dress.", slots:[ W("예쁜 원피스를"), P("입고 있어요", "입었어요") ] },
     { en:"He is wearing dress shoes.", slots:[ W("구두를"), P("신고 있어요", "신었어요") ] },
-    { en:"I am putting on a coat.", slots:[ W("코트를"), P("입고 있어요", "입었어요") ] },
+    { en:"I am wearing a coat.", slots:[ W("코트를"), P("입고 있어요", "입었어요") ] },
     { en:"The teacher is wearing Hanbok.", slots:[ W("선생님이"), W("한복을"), P("입고 계세요", "입었어요") ] },
     { en:"My friend is wearing a hat.", slots:[ W("친구가"), W("모자를"), P("쓰고 있어요", "썼어요") ] },
     { en:"I am wearing a thick t-shirt.", slots:[ W("두꺼운 티셔츠를"), P("입고 있어요", "입었어요") ] },
@@ -1528,7 +1639,7 @@ const GRAMMAR_UNITS_1B = {
     { en:"Shall I invite my friend too?", slots:[ W("제 친구도"), P("초대할까요?", "초대해요?") ] },
     { en:"Shall we dance together?", slots:[ W("같이"), P("춤출까요?", "춤춰요?") ] },
     { en:"Shall we give a birthday gift?", slots:[ W("생일 선물을"), P("줄까요?", "줘요?") ] },
-    { en:"What time shall we enter?", slots:[ W("몇 시에"), P("들어갈까요?", "들어과요?") ] },
+    { en:"What time shall we enter?", slots:[ W("몇 시에"), P("들어갈까요?", "들어갔어요?") ] },
     { en:"Shall we go to the cafe near here?", slots:[ W("근처"), W("카페로"), P("갈까요?", "가요?") ] },
     { en:"Shall we wear suits?", slots:[ W("양복을"), P("입을까요?", "입어요?") ] },
     { en:"Shall we meet tomorrow afternoon?", slots:[ W("내일 오후에"), P("만날까요?", "만나요?") ] },
@@ -1545,7 +1656,7 @@ const GRAMMAR_UNITS_1B = {
     { en:"Let's invite close friends.", slots:[ W("친한 친구들을"), P("초대합시다", "초대해요") ] },
     { en:"Let's not be late for the party.", slots:[ W("파티에"), W("늦지"), P("맙시다", "마세요") ] },
     { en:"Let's dance and play.", slots:[ W("춤추고"), P("놀읍시다", "놀아요") ] },
-    { en:"Let's enter the room now.", slots:[ W("이제"), W("방으로"), P("들어갑시다", "들어과요") ] },
+    { en:"Let's enter the room now.", slots:[ W("이제"), W("방으로"), P("들어갑시다", "들어가세요") ] },
     { en:"Let's spend time happily.", slots:[ W("즐겁게"), P("지냅시다", "지내요") ] },
     { en:"Let's give a present to the teacher.", slots:[ W("선생님께"), W("선물을"), P("드립시다", "드려요") ] },
     { en:"Let's take photos together.", slots:[ W("함께"), W("사진을"), P("찍읍시다", "찍어요") ] },
@@ -1553,7 +1664,7 @@ const GRAMMAR_UNITS_1B = {
     { en:"Let's study hard for the exam.", slots:[ W("시험공부를"), W("열심히"), P("합시다", "해요") ] },
     { en:"Let's take a walk in the park.", slots:[ W("공원에서"), P("산책합시다", "산책해요") ] },
     { en:"Let's eat Korean food today.", slots:[ W("오늘"), W("한국 음식을"), P("먹읍시다", "먹어요") ] },
-    { en:"Let's rest for ten minutes.", slots:[ W("십 분 동안"), P("쉬봅시다", "쉬어요") ] },
+    { en:"Let's rest for ten minutes.", slots:[ W("십 분 동안"), P("쉽시다", "쉬어요") ] },
     { en:"Let's clean the house together.", slots:[ W("집을"), W("함께"), P("청소합시다", "청소해요") ] }
   ],
   "G3: V-기로 하다 (Promising / Deciding)": [
@@ -1587,7 +1698,7 @@ const GRAMMAR_UNITS_1B = {
     { en:"Professor works at the university.", slots:[ W("교수님께서"), W("대학교에서"), P("일하세요", "일해요") ] },
     { en:"Father exercises every morning.", slots:[ W("아버지께서"), W("매일 아침"), P("운동하세요", "운동해요") ] },
     { en:"My grandmother cooks well.", slots:[ W("할머니께서"), W("요리를"), P("잘하세요", "잘해요") ] },
-    { en:"The doctor speaks kindly.", slots:[ W("의사 선생님께서"), P("친절하세요", "친절해요") ] },
+    { en:"The doctor is kind.", slots:[ W("의사 선생님께서"), P("친절하세요", "친절해요") ] },
     { en:"Mother wears pretty clothes.", slots:[ W("어머니께서"), W("예쁜 옷을"), P("입으세요", "입어요") ] },
     { en:"Grandfather takes a walk.", slots:[ W("할아버지께서"), P("산책하세요", "산책해요") ] },
     { en:"Teacher rests at home today.", slots:[ W("선생님께서"), W("오늘"), W("집에서"), P("쉬세요", "쉬어요") ] }
@@ -1603,7 +1714,7 @@ const GRAMMAR_UNITS_1B = {
     { en:"My parents are at home (honorific).", slots:[ W("부모님께서"), P("댁에", "집에"), P("계세요", "있어요") ] },
     { en:"Is your father sleeping right now?", slots:[ W("아버지께서"), W("지금"), P("주무세요?", "자요?") ] },
     { en:"Grandfather is 80 years old.", slots:[ W("할아버지"), P("연세가", "나이가"), W("여든이세요") ] },
-    { en:"Teacher eats lunch in the dining room.", slots:[ W("선생님께서"), W("점심을"), P("드세요", "먹어요") ] },
+    { en:"The teacher is eating lunch (honorific).", slots:[ W("선생님께서"), W("점심을"), P("드세요", "먹어요") ] },
     { en:"I visited grandmother's house (honorific).", slots:[ W("할머니"), P("댁에", "집에"), W("갔어요") ] },
     { en:"Please tell me your name (honorific).", slots:[ P("성함을", "이름을"), W("말씀해 주세요") ] },
     { en:"Father is not at home right now.", slots:[ W("아버지께서"), W("지금"), P("댁에 안 계세요", "집에 없어요") ] },
@@ -1620,7 +1731,7 @@ const GRAMMAR_UNITS_1B = {
     { en:"I rested for ten minutes.", slots:[ W("십 분"), P("동안", "까지"), W("쉬었어요") ] },
     { en:"I traveled for one week.", slots:[ W("일주일"), P("동안", "부터"), W("여행했어요") ] },
     { en:"I walked for four hours.", slots:[ W("네 시간"), P("동안", "까지"), W("걸었어요") ] },
-    { en:"I stayed at the hotel for five days.", slots:[ W("다섯 날"), P("동안", "부터"), W("호텔에 있었어요") ] },
+    { en:"I stayed at the hotel for five days.", slots:[ W("닷새"), P("동안", "부터"), W("호텔에 있었어요") ] },
     { en:"I studied Korean for six months.", slots:[ W("육 개월"), P("동안", "까지"), W("한국어를 배웠어요") ] },
     { en:"I talked with my friend for two hours.", slots:[ W("두 시간"), P("동안", "부터"), W("이야기했어요") ] },
     { en:"I watched TV for three hours.", slots:[ W("세 시간"), P("동안", "까지"), W("텔레비전을 봤어요") ] },
@@ -1629,7 +1740,7 @@ const GRAMMAR_UNITS_1B = {
 },
 "Unit 16 · Travel": {
   "G1: V-아/어 봤다 (Experience / Trial)": [
-    { en:"I have traveled to Jeju Island.", slots:[ W("제주도에"), P("여행해 봤어요", "여행했어요") ] },
+    { en:"I have traveled to Jeju Island.", slots:[ W("제주도를"), P("여행해 봤어요", "여행했어요") ] },
     { en:"Have you eaten samgyeopsal before?", slots:[ W("삼겹살을"), P("먹어 봤어요?", "먹었어요?") ] },
     { en:"I have worn Hanbok before.", slots:[ W("한복을"), P("입어 봤어요", "입었어요") ] },
     { en:"I have climbed Mt. Halla.", slots:[ W("한라산에"), P("올라가 봤어요", "올라갔어요") ] },
@@ -1664,7 +1775,7 @@ const GRAMMAR_UNITS_1B = {
   ],
   "G3: V-(으)려고 하다 (Intention / Plan)": [
     { en:"I intend to exchange money at the bank.", slots:[ W("은행에서"), W("돈을"), P("바꾸려고 해요", "바꿨어요") ] },
-    { en:"I plan to go on a travel next week.", slots:[ W("다음 주에"), W("여행을"), P("가려고 해요", "갔어요") ] },
+    { en:"I plan to go on a trip next week.", slots:[ W("다음 주에"), W("여행을"), P("가려고 해요", "갔어요") ] },
     { en:"I intend to buy a passport case.", slots:[ W("여권 케이스를"), P("사려고 해요", "샀어요") ] },
     { en:"I plan to stay at a quiet hotel.", slots:[ W("조용한"), W("호텔에서"), P("묵으려고 해요", "묵었어요") ] },
     { en:"I intend to rent a car at the airport.", slots:[ W("공항에서"), W("차를"), P("빌리려고 해요", "빌렸어요") ] },
@@ -2345,6 +2456,7 @@ const sealStamp = document.getElementById('sealStamp');
 
 /* ---------------- INIT & NAVIGATION ---------------- */
 function init(){
+  setupNav();
   setupBookCards();
   setupRef();
   populateUnitDropdowns();
@@ -2352,6 +2464,8 @@ function init(){
   setupTabs();
   setupControls();
   updateGrammarTopics();
+  document.querySelectorAll('.menu-card').forEach(c => makeButtonLike(c));
+  document.querySelectorAll('.tab').forEach(t => makeButtonLike(t, 'tab'));
 }
 
 function populateUnitDropdowns(){
@@ -2387,7 +2501,7 @@ function updateGrammarTopics(){
       grammarTopicSelect.appendChild(opt);
     });
     currentGrammarTopic = topics[0] || "";
-    grammarTopicSelect.style.display = 'inline-block';
+    grammarTopicSelect.style.display = (currentMode === 'grammar') ? 'inline-block' : 'none';
   } else {
     const opt = document.createElement('option');
     opt.value = ""; opt.textContent = "No specific grammar drills";
@@ -2594,42 +2708,40 @@ function renderRefChips(){
   });
 }
 
-function openRef(mode){
-  refMode = mode;
-  refBook = 'ALL';
-  refOpenAll = false;
-  refSearch.value = '';
-  refSearch.placeholder = mode === 'words' ? 'Search words (Korean or English)…' : 'Search grammar (e.g. 테니까, because, honorific)…';
-
-  document.getElementById('bookBadge').textContent = mode === 'words' ? '語' : '法';
-  document.getElementById('titleText').textContent = mode === 'words' ? 'All Words' : 'All Grammar';
-  document.getElementById('subText').textContent = mode === 'words'
+function showRefScreen(){
+  document.getElementById('eyebrowText').textContent = '서울대학교 한국어 · SNU Korean';
+  document.getElementById('bookBadge').textContent = refMode === 'words' ? '語' : '法';
+  document.getElementById('titleText').textContent = refMode === 'words' ? 'All Words' : 'All Grammar';
+  document.getElementById('subText').textContent = refMode === 'words'
     ? countAllWords() + ' words from ' + Object.keys(BOOKS).length + ' books, sorted by book and unit'
     : countAllGrammar() + ' grammar points, sorted by book and unit';
-
   bookMenu.style.display = 'none';
   startMenu.style.display = 'none';
   cardShell.style.display = 'none';
   tabsRow.style.display = 'none';
   refView.style.display = 'block';
-
-  renderRefChips();
-  renderRef();
   window.scrollTo(0, 0);
 }
 
-function closeRef(){
-  refView.style.display = 'none';
-  bookMenu.style.display = 'block';
-  document.getElementById('bookBadge').textContent = '1A';
-  document.getElementById('titleText').textContent = 'Vocabulary & Grammar Quiz';
-  document.getElementById('subText').textContent = 'Choose a book to get started';
+function openRef(mode){
+  refMode = mode;
+  refBook = 'ALL';
+  refOpenAll = false;
+  refSearch.value = '';
+  refSearch.placeholder = mode === 'words' ? 'Search words…' : 'Search grammar…';
+  refSearch.title = mode === 'words' ? 'Search by Korean or English' : 'Search by Korean pattern, English meaning or keyword';
+  showRefScreen();
+  pushNav({ s:'ref' });
+  renderRefChips();
+  renderRef();
 }
+
+function closeRef(){ goHome(); }
 
 // "Practice this" on a grammar card: open the Grammar drill for exactly that topic.
 function practiceGrammar(book, unit, topic){
   refView.style.display = 'none';
-  selectBook(book);
+  selectBook(book);                       // pushes the 'book' step so Back returns to the unit menu
   currentUnit = unit;
   populateUnitDropdowns();
   updateGrammarTopics();
@@ -2653,6 +2765,77 @@ function setupRef(){
   });
 }
 
+/* ---------------- PHONE NAVIGATION (Back button / gestures) ---------------- */
+// Each deeper screen adds a browser-history entry, so the phone's Back button or swipe-back
+// returns to the previous screen of the app instead of leaving the site.
+let navOK = false;
+let navSilent = false;
+function navInit(){
+  try{ history.replaceState({ s:'home', d:0 }, ''); navOK = true; }catch(e){ navOK = false; }
+}
+function pushNav(state){
+  if(!navOK || navSilent) return;
+  try{
+    const d = ((history.state && history.state.d) || 0) + 1;   // depth below the home screen
+    history.pushState(Object.assign({ d:d }, state), '');
+  }catch(e){ navOK = false; }
+}
+function goBack(fallback){
+  if(navOK && history.state && history.state.s && history.state.s !== 'home'){ history.back(); }
+  else fallback();
+}
+// Buttons that say "Main menu" / "choose another book" jump straight home (however deep we are).
+function goHome(){
+  const d = (navOK && history.state && history.state.d) || 0;
+  if(d > 0) history.go(-d); else showHome();
+}
+function resetHeader(){
+  document.getElementById('eyebrowText').textContent = '서울대학교 한국어 · SNU Korean';
+  document.getElementById('bookBadge').textContent = '';
+  document.getElementById('titleText').textContent = 'Vocabulary & Grammar Quiz';
+  document.getElementById('subText').textContent = 'Choose a book to get started';
+}
+function showHome(){
+  refView.style.display = 'none';
+  startMenu.style.display = 'none';
+  cardShell.style.display = 'none';
+  tabsRow.style.display = 'none';
+  bookMenu.style.display = 'block';
+  resetHeader();
+  window.scrollTo(0, 0);
+}
+function showBookMenu(){
+  cardShell.style.display = 'none';
+  tabsRow.style.display = 'none';
+  startMenu.style.display = 'block';
+  window.scrollTo(0, 0);
+}
+function setupNav(){
+  navInit();
+  window.addEventListener('popstate', e => {
+    const st = e.state || { s:'home' };
+    navSilent = true;
+    try{
+      if(st.s === 'home') showHome();
+      else if(st.s === 'ref'){ refView.style.display = 'none'; showRefScreen(); }
+      else if(st.s === 'book' && st.book){
+        const prevBook = currentBook, prevUnit = currentUnit;
+        refView.style.display = 'none'; cardShell.style.display = 'none'; tabsRow.style.display = 'none';
+        selectBook(st.book);
+        // coming back from a practice mode: keep the unit that was selected
+        if(prevBook === st.book && BOOKS[st.book].units[prevUnit]){ currentUnit = prevUnit; populateUnitDropdowns(); updateGrammarTopics(); }
+      }
+      else if(st.s === 'mode'){ showBookMenu(); }
+    } finally { navSilent = false; }
+  });
+}
+// divs used as buttons: make them reachable and operable from the keyboard / screen readers
+function makeButtonLike(el, role){
+  el.setAttribute('role', role || 'button');
+  el.tabIndex = 0;
+  el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); } });
+}
+
 function setupBookCards(){
   document.querySelectorAll('#bookMenu .menu-card[data-book]').forEach(card => {
     card.addEventListener('click', () => {
@@ -2660,12 +2843,7 @@ function setupBookCards(){
     });
   });
 
-  document.getElementById('backToBooks').addEventListener('click', () => {
-    bookMenu.style.display = 'block';
-    startMenu.style.display = 'none';
-    cardShell.style.display = 'none';
-    tabsRow.style.display = 'none';
-  });
+  document.getElementById('backToBooks').addEventListener('click', goHome);
 }
 
 function selectBook(book){
@@ -2683,6 +2861,8 @@ function selectBook(book){
 
   bookMenu.style.display = 'none';
   startMenu.style.display = 'block';
+  pushNav({ s:'book', book:book });
+  window.scrollTo(0, 0);
 }
 
 function setupTabs(){
@@ -2694,6 +2874,7 @@ function setupTabs(){
 }
 
 function switchMode(mode){
+  const cameFromMenu = startMenu.style.display !== 'none';
   currentMode = mode;
   
   startMenu.style.display = 'none';
@@ -2702,6 +2883,7 @@ function switchMode(mode){
 
   document.querySelectorAll('.tab').forEach(t => {
     t.classList.toggle('active', t.dataset.mode === mode);
+    t.setAttribute('aria-selected', t.dataset.mode === mode ? 'true' : 'false');
   });
 
   dirToggle.style.display = (mode === 'quiz') ? 'flex' : 'none';
@@ -2714,13 +2896,11 @@ function switchMode(mode){
   if(mode === 'match') startMatchRound();
   if(mode === 'quiz') nextQuizQuestion();
   if(mode === 'grammar') startGrammarPractice();
+
+  if(cameFromMenu){ pushNav({ s:'mode' }); window.scrollTo(0, 0); }
 }
 
-backToMenuBtn.addEventListener('click', () => {
-  startMenu.style.display = 'block';
-  tabsRow.style.display = 'none';
-  cardShell.style.display = 'none';
-});
+backToMenuBtn.addEventListener('click', () => goBack(showBookMenu));
 
 function setupControls(){
   unitSelect.addEventListener('change', (e) => {
@@ -2843,8 +3023,10 @@ function onMatchClick(side, el, value){
       selectedMatch = { kr: null, en: null };
 
       if(matchDone === matchPairs.length){
-        document.getElementById('roundComplete').style.display = 'block';
+        const rc = document.getElementById('roundComplete');
+        rc.style.display = 'block';
         triggerStamp();
+        if(rc.scrollIntoView) rc.scrollIntoView({ block:'nearest', behavior:'smooth' });
       }
     } else {
       matchMistakes++;
@@ -2950,8 +3132,10 @@ function onQuizSelect(btn, isCorrect){
   document.getElementById('quizAsked').textContent = quizAsked;
   document.getElementById('quizAcc').textContent = Math.round((quizScore / quizAsked) * 100) + '%';
 
-  document.getElementById('quizNext').style.display = 'inline-block';
+  const nextBtnEl = document.getElementById('quizNext');
+  nextBtnEl.style.display = 'inline-block';
   document.getElementById('quizSkip').style.display = 'none';
+  if(nextBtnEl.scrollIntoView) nextBtnEl.scrollIntoView({ block:'nearest', behavior:'smooth' });
 }
 
 document.getElementById('quizNext').addEventListener('click', nextQuizQuestion);
