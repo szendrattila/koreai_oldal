@@ -209,7 +209,7 @@
   #bookMenu .menu-cards.ref-cards{ grid-template-columns:1fr 1fr; }
   @media(max-width:720px){ #bookMenu .menu-cards.ref-cards{ grid-template-columns:1fr; } }
   .ref-bar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
-  .ref-bar input[type=search]{ flex:1 1 240px; min-width:0; font-family:'Spectral', serif; font-size:15px; background:var(--paper-2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; color:var(--ink); }
+  .ref-bar input[type=search]{ width:100%; box-sizing:border-box; font-family:'Spectral', serif; font-size:15px; background:var(--paper-2); border:1px solid var(--line); border-radius:8px; padding:10px 90px 10px 12px; color:var(--ink); }
   .ref-chips{ display:flex; gap:6px; flex-wrap:wrap; }
   .ref-chip{ font-family:'JetBrains Mono', monospace; font-size:11px; border:1px solid var(--line); background:transparent; color:var(--ink-soft); padding:7px 12px; border-radius:999px; cursor:pointer; }
   @media (hover:hover){ .ref-chip:hover{ background:var(--paper-2); color:var(--ink); } }
@@ -324,7 +324,7 @@
 
     /* reference screens */
     .ref-bar{ gap:8px; }
-    .ref-bar input[type=search]{ flex:1 1 100%; }
+    .ref-search-wrap{ flex:1 1 100%; }
     .ref-chips{ flex:1 1 100%; }
     .ref-chip{ flex:1 1 auto; text-align:center; }
     .ref-bar .btn{ flex:1 1 auto; }
@@ -346,6 +346,32 @@
     .stitch{ display:none; }
     .eyebrow{ display:none; }
   }
+
+
+  /* ---- search without a Korean keyboard: on-screen keyboard, romanization ---- */
+  .ref-search-wrap{ position:relative; flex:1 1 240px; min-width:0; }
+  .ref-search-btns{ position:absolute; right:3px; top:50%; transform:translateY(-50%); display:flex; gap:2px; }
+  .ref-ibtn{ min-width:40px; min-height:40px; border:none; background:transparent; border-radius:8px; font-size:16px; line-height:1; color:var(--ink-soft); cursor:pointer; }
+  .ref-ibtn.kbd{ font-family:'Noto Serif KR', serif; font-weight:700; color:var(--seal); font-size:18px; }
+  .ref-ibtn.kbd[aria-expanded="true"]{ background:var(--ink); color:var(--paper); }
+  .ref-ibtn[hidden]{ display:none; }
+  .ref-hint{ flex:1 1 100%; font-size:12.5px; line-height:1.45; color:var(--ink-soft); margin:-2px 0 2px; }
+  .ref-hint b{ color:var(--ink); font-weight:600; }
+  .osk{ flex:1 1 100%; background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:8px 6px; display:flex; flex-direction:column; gap:6px; user-select:none; -webkit-user-select:none; }
+  .osk[hidden]{ display:none; }
+  @media (min-width:700px){ .osk{ flex:0 1 560px; margin:0 auto; } .ref-bar .osk{ order:0; } }
+  .osk-row{ display:flex; gap:4px; justify-content:center; }
+  .osk-key{ flex:1 1 0; max-width:46px; min-height:46px; padding:0; border:1px solid var(--line); background:var(--paper); border-radius:7px; cursor:pointer; font-family:'Noto Serif KR', serif; font-size:19px; color:var(--ink); }
+  .osk-key.fn{ flex:1.5 1 0; max-width:none; font-family:'JetBrains Mono', monospace; font-size:12px; }
+  .osk-key.space{ flex:5 1 0; max-width:none; font-family:'JetBrains Mono', monospace; font-size:12px; }
+  .osk-key.on{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  @media (hover:hover){ .osk-key:hover{ background:var(--paper-3); } }
+  .osk-key:active{ transform:scale(.96); background:var(--paper-3); }
+  .kcol{ display:flex; flex-direction:column; min-width:0; }
+  .rom{ font-size:12.5px; font-style:italic; color:var(--ink-soft); letter-spacing:0.01em; }
+  .gcard h4 + .rom{ margin:-6px 0 10px; display:block; }
+  .gex .rom{ display:block; }
+  .ref-note{ font-size:13.5px; font-style:italic; color:var(--ink-soft); background:var(--paper-2); border:1px dashed var(--line); border-radius:8px; padding:8px 12px; margin:10px 0 4px; }
 
   @media (prefers-reduced-motion: reduce){ .btn, .option, .match-item, .seal-stamp{ transition:none !important; animation:none !important; } }
 </style>
@@ -408,9 +434,18 @@
     <button class="back-btn" id="refBack" style="position:static; margin-bottom:14px;">← Main menu</button>
     <div class="card-shell">
       <div class="ref-bar">
-        <input id="refSearch" type="search" aria-label="Search" placeholder="Search…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <div class="ref-search-wrap">
+          <input id="refSearch" type="search" aria-label="Search" placeholder="Search…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+          <div class="ref-search-btns">
+            <button type="button" id="refClear" class="ref-ibtn" aria-label="Clear search" hidden>✕</button>
+            <button type="button" id="refKbd" class="ref-ibtn kbd" aria-label="Korean on-screen keyboard" aria-expanded="false" aria-controls="oskPanel" title="Korean on-screen keyboard">한</button>
+          </div>
+        </div>
+        <div class="ref-hint" id="refHint">No Korean keyboard? Type how it sounds (<b>hakgyo</b> finds 학교), or tap <b>한</b> for an on-screen Korean keyboard.</div>
+        <div id="oskPanel" class="osk" role="group" aria-label="Korean on-screen keyboard" hidden></div>
         <div class="ref-chips" id="refChips"></div>
         <button class="btn" id="refToggleAll">Expand all</button>
+        <button class="btn" id="refRomToggle" aria-pressed="false">Romanization: off</button>
         <span class="ref-count" id="refCount"></span>
       </div>
       <div id="refBody"></div>
@@ -2528,6 +2563,132 @@ function setupMenuCards(){
   });
 }
 
+/* ---------------- HANGUL TOOLS: romanization, on-screen keyboard, search keys ---------------- */
+const H_CHO  = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const H_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const H_JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const RR_CHO  = {'ㄱ':'g','ㄲ':'kk','ㄴ':'n','ㄷ':'d','ㄸ':'tt','ㄹ':'r','ㅁ':'m','ㅂ':'b','ㅃ':'pp','ㅅ':'s','ㅆ':'ss','ㅇ':'','ㅈ':'j','ㅉ':'jj','ㅊ':'ch','ㅋ':'k','ㅌ':'t','ㅍ':'p','ㅎ':'h'};
+const RR_JUNG = {'ㅏ':'a','ㅐ':'ae','ㅑ':'ya','ㅒ':'yae','ㅓ':'eo','ㅔ':'e','ㅕ':'yeo','ㅖ':'ye','ㅗ':'o','ㅘ':'wa','ㅙ':'wae','ㅚ':'oe','ㅛ':'yo','ㅜ':'u','ㅝ':'wo','ㅞ':'we','ㅟ':'wi','ㅠ':'yu','ㅡ':'eu','ㅢ':'ui','ㅣ':'i'};
+const RR_FIN  = {'':'','ㄱ':'k','ㄴ':'n','ㄷ':'t','ㄹ':'l','ㅁ':'m','ㅂ':'p','ㅇ':'ng'};
+// what a final consonant sounds like when nothing follows it (or a consonant follows)
+const FIN_NEUTRAL = {'':'','ㄱ':'ㄱ','ㄲ':'ㄱ','ㅋ':'ㄱ','ㄳ':'ㄱ','ㄺ':'ㄱ','ㄴ':'ㄴ','ㄵ':'ㄴ','ㄶ':'ㄴ','ㄷ':'ㄷ','ㅅ':'ㄷ','ㅆ':'ㄷ','ㅈ':'ㄷ','ㅊ':'ㄷ','ㅌ':'ㄷ','ㅎ':'ㄷ',
+  'ㄹ':'ㄹ','ㄼ':'ㄹ','ㄽ':'ㄹ','ㄾ':'ㄹ','ㅀ':'ㄹ','ㅁ':'ㅁ','ㄻ':'ㅁ','ㅂ':'ㅂ','ㅍ':'ㅂ','ㅄ':'ㅂ','ㄿ':'ㅂ','ㅇ':'ㅇ'};
+const CLUSTER_SPLIT = {'ㄳ':['ㄱ','ㅅ'],'ㄵ':['ㄴ','ㅈ'],'ㄶ':['ㄴ','ㅎ'],'ㄺ':['ㄹ','ㄱ'],'ㄻ':['ㄹ','ㅁ'],'ㄼ':['ㄹ','ㅂ'],'ㄽ':['ㄹ','ㅅ'],'ㄾ':['ㄹ','ㅌ'],'ㄿ':['ㄹ','ㅍ'],'ㅀ':['ㄹ','ㅎ'],'ㅄ':['ㅂ','ㅅ']};
+const ASPIRATE = {'ㄱ':'ㅋ','ㄲ':'ㅋ','ㅋ':'ㅋ','ㄷ':'ㅌ','ㅅ':'ㅌ','ㅆ':'ㅌ','ㅌ':'ㅌ','ㅂ':'ㅍ','ㅍ':'ㅍ','ㅈ':'ㅊ','ㅊ':'ㅊ'};
+
+function hangulSyllables(run){
+  return Array.from(run).map(ch => {
+    const c = ch.charCodeAt(0) - 0xAC00;
+    return { c: H_CHO[Math.floor(c / 588)], v: H_JUNG[Math.floor(c / 28) % 21], f: H_JONG[c % 28] };
+  });
+}
+
+// Revised Romanization of one run of Hangul syllables.
+// pron=true applies the pronunciation rules (한국어 -> hangugeo, 국물 -> gungmul, 같이 -> gachi);
+// pron=false is a letter-by-letter spelling (국물 -> gukmul).
+function romanizeRun(run, pron){
+  const syl = hangulSyllables(run);
+  for(let i = 0; i < syl.length; i++){
+    const a = syl[i], b = syl[i + 1];
+    if(!pron || !b){ a.f = FIN_NEUTRAL[a.f]; continue; }
+    if(!a.f) continue;
+    if(b.c === 'ㅇ'){                                  // liaison: final consonant moves to the next syllable
+      if(a.f === 'ㅇ'){ /* stays "ng" */ }
+      else if(a.f === 'ㅎ'){ a.f = ''; }
+      else if(CLUSTER_SPLIT[a.f]){ const pr = CLUSTER_SPLIT[a.f]; a.f = pr[0]; if(pr[1] !== 'ㅎ') b.c = pr[1]; }
+      else {
+        let moved = a.f;
+        if((moved === 'ㄷ' || moved === 'ㅌ') && b.v === 'ㅣ') moved = (moved === 'ㄷ') ? 'ㅈ' : 'ㅊ';   // 같이 -> gachi
+        b.c = moved; a.f = '';
+      }
+    } else if(b.c === 'ㅎ' && ASPIRATE[a.f]){           // 축하 -> chuka, 못하다 -> motada
+      b.c = ASPIRATE[a.f]; a.f = '';
+    } else if(a.f === 'ㅎ' && {'ㄱ':1,'ㄷ':1,'ㅈ':1}[b.c]){   // 좋다 -> jota
+      b.c = {'ㄱ':'ㅋ','ㄷ':'ㅌ','ㅈ':'ㅊ'}[b.c]; a.f = '';
+    } else {                                            // consonant meets consonant
+      let f = FIN_NEUTRAL[a.f];
+      if(a.f === 'ㄺ' && b.c === 'ㄱ') f = 'ㄹ';
+      if(f === 'ㄱ' || f === 'ㄷ' || f === 'ㅂ'){
+        if(b.c === 'ㄹ') b.c = 'ㄴ';                    // 독립 -> dongnip
+        if(b.c === 'ㄴ' || b.c === 'ㅁ') f = {'ㄱ':'ㅇ','ㄷ':'ㄴ','ㅂ':'ㅁ'}[f];   // 국물 -> gungmul
+      } else if(f === 'ㅁ' || f === 'ㅇ'){ if(b.c === 'ㄹ') b.c = 'ㄴ'; }          // 심리 -> simni
+      else if(f === 'ㄴ'){ if(b.c === 'ㄹ') f = 'ㄹ'; }                              // 신라 -> silla
+      else if(f === 'ㄹ'){ if(b.c === 'ㄴ') b.c = 'ㄹ'; }                            // 칼날 -> kallal
+      a.f = f;
+    }
+  }
+  let out = '';
+  syl.forEach((s, i) => {
+    let cho = RR_CHO[s.c];
+    if(s.c === 'ㄹ' && i > 0 && syl[i - 1].f === 'ㄹ') cho = 'l';
+    out += cho + RR_JUNG[s.v] + (RR_FIN[FIN_NEUTRAL[s.f] || ''] || '');
+  });
+  return out;
+}
+function romanizeText(text, pron){
+  return String(text).replace(/[가-힣]+/g, r => romanizeRun(r, pron !== false));
+}
+
+// ---- search keys ----
+// Make a romanized string easier to match: tolerate the usual spelling variants people type.
+function looseRoman(s){
+  s = String(s).toLowerCase().replace(/[^a-z]/g, '');
+  s = s.replace(/sh/g, 's').replace(/ch/g, 'j').replace(/eo/g, 'o').replace(/eu/g, 'u').replace(/ae/g, 'e').replace(/oe/g, 'e')
+       .replace(/ui/g, 'i').replace(/z/g, 'j').replace(/f/g, 'p').replace(/v/g, 'b').replace(/q/g, 'k')
+       .replace(/g/g, 'k').replace(/d/g, 't').replace(/b/g, 'p').replace(/l/g, 'r').replace(/w/g, 'u');
+  return s.replace(/(.)\1+/g, '$1');
+}
+const _romanCache = new Map();
+function romanKeys(korean){
+  let k = _romanCache.get(korean);
+  if(!k){
+    const pron = romanizeText(korean, true).toLowerCase().replace(/[^a-z]/g, '');
+    const lit  = romanizeText(korean, false).toLowerCase().replace(/[^a-z]/g, '');
+    k = { strict: [pron, lit], loose: [looseRoman(pron), looseRoman(lit)] };
+    _romanCache.set(korean, k);
+  }
+  return k;
+}
+// Hangul comparison key: no spaces, jamo split apart, so typing just "하" still finds 학교
+function hangulKey(s){ return String(s).replace(/\s+/g, '').normalize('NFKD'); }
+function hasHangul(s){ return /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/.test(s); }
+
+// ---- on-screen Korean keyboard: turn a list of typed jamo into syllables (2-set layout rules) ----
+const COMPOUND_V = {'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ'};
+const COMPOUND_F = {'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ'};
+function composeJamo(list){
+  const out = [];
+  let cho = null, jung = null, jong = null;
+  const isVowel = j => H_JUNG.indexOf(j) >= 0;
+  const flush = () => {
+    if(cho && jung) out.push(String.fromCharCode(0xAC00 + (H_CHO.indexOf(cho) * 21 + H_JUNG.indexOf(jung)) * 28 + (jong ? H_JONG.indexOf(jong) : 0)));
+    else if(cho) out.push(cho);
+    else if(jung) out.push(jung);
+    cho = jung = jong = null;
+  };
+  list.forEach(j => {
+    if(isVowel(j)){
+      if(!jung){ jung = j; }                                   // vowel after an initial consonant (or on its own)
+      else if(!jong){
+        const cv = COMPOUND_V[jung + j];
+        if(cv) jung = cv; else { flush(); jung = j; }         // ㅗ+ㅏ = ㅘ, otherwise start over with a lone vowel
+      } else {                                                 // a final consonant followed by a vowel moves to the next syllable
+        let carry = jong;
+        if(CLUSTER_SPLIT[jong]){ carry = CLUSTER_SPLIT[jong][1]; jong = CLUSTER_SPLIT[jong][0]; } else { jong = null; }
+        flush(); cho = carry; jung = j;
+      }
+    } else {
+      if(!cho && !jung){ cho = j; }
+      else if(!jung){ flush(); cho = j; }                      // two initial consonants in a row
+      else if(!cho){ flush(); cho = j; }                       // lone vowel, then a consonant
+      else if(!jong){ if(H_JONG.indexOf(j) > 0) jong = j; else { flush(); cho = j; } }
+      else { const cf = COMPOUND_F[jong + j]; if(cf) jong = cf; else { flush(); cho = j; } }
+    }
+  });
+  flush();
+  return out.join('');
+}
+
 /* ---------------- REFERENCE VIEWS: ALL WORDS / ALL GRAMMAR ---------------- */
 const refView = document.getElementById('refView');
 const refBody = document.getElementById('refBody');
@@ -2535,11 +2696,17 @@ const refSearch = document.getElementById('refSearch');
 const refChips = document.getElementById('refChips');
 const refCount = document.getElementById('refCount');
 const refToggleAll = document.getElementById('refToggleAll');
+const refClear = document.getElementById('refClear');
+const refKbd = document.getElementById('refKbd');
+const oskPanel = document.getElementById('oskPanel');
+const refRomToggle = document.getElementById('refRomToggle');
 
 let refMode = null;        // 'words' | 'grammar'
 let refBook = 'ALL';       // 'ALL' or a book key
 let refOpenAll = false;    // are all units expanded?
 let refDetails = [];       // every <details> currently on screen
+
+function countLabel(n){ return n + (refMode === 'words' ? (n === 1 ? ' word' : ' words') : (n === 1 ? ' grammar point' : ' grammar points')); }
 
 function mkEl(tag, cls, text){
   const e = document.createElement(tag);
@@ -2599,11 +2766,49 @@ function makeBookHeader(book, countText){
   return h;
 }
 
-function renderRef(){
+let refShowRom = false;      // "Romanization" toggle: show how each word / example is pronounced
+let refUsedLoose = false;    // true when results came from the "similar sounds" fallback
+
+const _hayRomanCache = new Map();
+function hayRoman(hay){       // everything Korean in a text, as letters only (both pronunciation and spelling forms)
+  let v = _hayRomanCache.get(hay);
+  if(v === undefined){
+    v = (romanizeText(hay, true) + ' ' + romanizeText(hay, false)).toLowerCase().replace(/[^a-z]/g, '');
+    _hayRomanCache.set(hay, v);
+  }
+  return v;
+}
+
+// Returns the matchers to try, in order. Korean text -> one matcher. Latin letters -> exact sound first,
+// then (only if that finds nothing) a forgiving "similar sounds" matcher.
+function makeMatchers(q){
+  const ql = q.toLowerCase();
+  if(hasHangul(q)){
+    const hq = hangulKey(q);
+    return [{ latin:false,
+      word: (kr, en) => hangulKey(kr).includes(hq) || en.toLowerCase().includes(ql),
+      text: hay => hangulKey(hay).includes(hq) || hay.toLowerCase().includes(ql) }];
+  }
+  const qs = ql.replace(/[^a-z]/g, '');
+  if(!qs){        // digits / symbols only: plain text match
+    return [{ latin:false, word: (kr, en) => en.toLowerCase().includes(ql) || kr.includes(ql), text: hay => hay.toLowerCase().includes(ql) }];
+  }
+  const lq = looseRoman(qs);
+  return [
+    { latin:true,
+      word: (kr, en) => en.toLowerCase().includes(ql) || romanKeys(kr).strict.some(k => k.includes(qs)),
+      text: hay => hay.toLowerCase().includes(ql) || hayRoman(hay).includes(qs) },
+    { latin:true, loose:true,
+      word: (kr, en) => romanKeys(kr).loose.some(k => k.includes(lq)),
+      text: hay => looseRoman(hayRoman(hay)).includes(lq) }
+  ];
+}
+
+function buildRefContent(match, q){
   refBody.innerHTML = '';
   refDetails = [];
-  const q = (refSearch.value || '').trim().toLowerCase();
   const open = !!q || refOpenAll;
+  const showRom = refShowRom || !!(match && match.latin);
   let shown = 0;
 
   Object.keys(BOOKS).filter(b => refBook === 'ALL' || b === refBook).forEach(book => {
@@ -2614,13 +2819,16 @@ function renderRef(){
       Object.keys(BOOKS[book].units).forEach(unit => {
         if(unit === ALL_LABEL) return;
         const list = BOOKS[book].units[unit];
-        const hits = q ? list.filter(w => w[0].toLowerCase().includes(q) || w[1].toLowerCase().includes(q)) : list;
+        const hits = match ? list.filter(w => match.word(w[0], w[1])) : list;
         if(!hits.length) return;
-        const d = makeUnitDetails(unit, q ? hits.length + ' of ' + list.length : String(list.length), open);
+        const d = makeUnitDetails(unit, match ? hits.length + ' of ' + list.length : String(list.length), open);
         const grid = mkEl('div', 'word-grid');
         hits.forEach(w => {
           const row = mkEl('div', 'word-row');
-          row.appendChild(mkEl('span', 'kr', w[0]));
+          const kcol = mkEl('div', 'kcol');
+          kcol.appendChild(mkEl('span', 'kr', w[0]));
+          if(showRom) kcol.appendChild(mkEl('span', 'rom', romanizeText(w[0], true)));
+          row.appendChild(kcol);
           row.appendChild(mkEl('span', 'en', w[1]));
           grid.appendChild(row);
         });
@@ -2643,19 +2851,20 @@ function renderRef(){
           else if(sentences.length === 2){ picks.push(sentences[1]); }
           const examples = picks.map(s => ({ ko: buildSentence(s.slots), en: s.en }));
 
-          if(q){
+          if(match){
             const hay = [topic, note ? note.m + ' ' + note.u + ' ' + note.f + ' ' + (note.n || '') : '',
-                         examples.map(e => e.ko + ' ' + e.en).join(' ')].join(' ').toLowerCase();
-            if(!hay.includes(q)) return;
+                         examples.map(e => e.ko + ' ' + e.en).join(' ')].join(' ');
+            if(!match.text(hay)) return;
           }
           cards.push({ topic, note, examples });
         });
         if(!cards.length) return;
 
-        const d = makeUnitDetails(unit, q ? cards.length + ' of ' + Object.keys(topics).length : String(cards.length), open);
+        const d = makeUnitDetails(unit, match ? cards.length + ' of ' + Object.keys(topics).length : String(cards.length), open);
         cards.forEach(c => {
           const card = mkEl('div', 'gcard');
           card.appendChild(mkEl('h4', null, c.topic));
+          if(showRom) card.appendChild(mkEl('span', 'rom', romanizeText(c.topic, true)));
           const dl = mkEl('dl');
           const row = (label, text) => { dl.appendChild(mkEl('dt', null, label)); dl.appendChild(mkEl('dd', null, text)); };
           if(c.note){
@@ -2669,6 +2878,7 @@ function renderRef(){
           c.examples.forEach(e => {
             const ex = mkEl('div', 'gex');
             ex.appendChild(mkEl('span', 'ko', e.ko));
+            if(showRom) ex.appendChild(mkEl('span', 'rom', romanizeText(e.ko, true)));
             ex.appendChild(mkEl('span', 'en', e.en));
             dd.appendChild(ex);
           });
@@ -2686,17 +2896,31 @@ function renderRef(){
     }
 
     if(bookShown){
-      refBody.appendChild(makeBookHeader(book, bookShown + (refMode === 'words' ? ' words' : ' grammar points')));
+      refBody.appendChild(makeBookHeader(book, countLabel(bookShown)));
       refBody.appendChild(wrap);
       shown += bookShown;
     }
   });
+  return shown;
+}
 
+function renderRef(){
+  const q = (refSearch.value || '').trim();
+  const matchers = q ? makeMatchers(q) : [null];
+  let shown = 0;
+  refUsedLoose = false;
+  for(let i = 0; i < matchers.length; i++){
+    shown = buildRefContent(matchers[i], q);
+    if(shown > 0){ refUsedLoose = !!(matchers[i] && matchers[i].loose); break; }
+  }
   if(!shown){
     refBody.appendChild(mkEl('div', 'ref-empty', 'Nothing found. Try a different spelling, or clear the search.'));
+  } else if(refUsedLoose){
+    refBody.insertBefore(mkEl('div', 'ref-note', 'No exact match, so these are words that sound similar to “' + q + '”.'), refBody.firstChild);
   }
-  refCount.textContent = shown + (refMode === 'words' ? ' words' : ' grammar points') + (q ? ' found' : '');
+  refCount.textContent = countLabel(shown) + (q ? ' found' : '');
   refToggleAll.textContent = refOpenAll ? 'Collapse all' : 'Expand all';
+  refClear.hidden = !refSearch.value;
 }
 
 function renderRefChips(){
@@ -2728,6 +2952,7 @@ function openRef(mode){
   refBook = 'ALL';
   refOpenAll = false;
   refSearch.value = '';
+  osk.base = ''; osk.jamo = []; osk.last = ''; osk.shift = false; oskRefreshShift(); setOskOpen(false);
   refSearch.placeholder = mode === 'words' ? 'Search words…' : 'Search grammar…';
   refSearch.title = mode === 'words' ? 'Search by Korean or English' : 'Search by Korean pattern, English meaning or keyword';
   showRefScreen();
@@ -2752,12 +2977,88 @@ function practiceGrammar(book, unit, topic){
   window.scrollTo(0, 0);
 }
 
+// ---- on-screen Korean keyboard (2-set layout) ----
+const OSK_ROWS = [
+  [['ㅂ','ㅃ'],['ㅈ','ㅉ'],['ㄷ','ㄸ'],['ㄱ','ㄲ'],['ㅅ','ㅆ'],['ㅛ'],['ㅕ'],['ㅑ'],['ㅐ','ㅒ'],['ㅔ','ㅖ']],
+  [['ㅁ'],['ㄴ'],['ㅇ'],['ㄹ'],['ㅎ'],['ㅗ'],['ㅓ'],['ㅏ'],['ㅣ']],
+  ['SHIFT',['ㅋ'],['ㅌ'],['ㅊ'],['ㅍ'],['ㅠ'],['ㅜ'],['ㅡ'],'BACK'],
+  ['CLEAR','SPACE']
+];
+const osk = { base:'', jamo:[], shift:false, last:'' };
+let oskShiftBtn = null;
+let oskLabelled = [];
+
+function oskSync(){        // the box may have been edited some other way (typing, clear): continue from what it says now
+  if(refSearch.value !== osk.last){ osk.base = refSearch.value; osk.jamo = []; }
+}
+function oskApply(){
+  const v = osk.base + composeJamo(osk.jamo);
+  osk.last = v;
+  refSearch.value = v;
+  renderRef();
+}
+function oskRefreshShift(){
+  oskLabelled.forEach(k => { k.btn.textContent = (osk.shift && k.shifted) ? k.shifted : k.base; });
+  if(oskShiftBtn){ oskShiftBtn.classList.toggle('on', osk.shift); oskShiftBtn.setAttribute('aria-pressed', osk.shift ? 'true' : 'false'); }
+}
+function buildOsk(){
+  oskPanel.innerHTML = '';
+  OSK_ROWS.forEach(row => {
+    const r = mkEl('div', 'osk-row');
+    row.forEach(key => {
+      if(key === 'SHIFT'){
+        const b = mkEl('button', 'osk-key fn', '⇧'); b.type = 'button'; b.setAttribute('aria-label', 'Shift (double consonants)'); b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => { osk.shift = !osk.shift; oskRefreshShift(); });
+        oskShiftBtn = b; r.appendChild(b);
+      } else if(key === 'BACK'){
+        const b = mkEl('button', 'osk-key fn', '⌫'); b.type = 'button'; b.setAttribute('aria-label', 'Backspace');
+        b.addEventListener('click', () => { oskSync(); if(osk.jamo.length) osk.jamo.pop(); else osk.base = Array.from(osk.base).slice(0, -1).join(''); oskApply(); });
+        r.appendChild(b);
+      } else if(key === 'CLEAR'){
+        const b = mkEl('button', 'osk-key fn', 'clear'); b.type = 'button'; b.setAttribute('aria-label', 'Clear search');
+        b.addEventListener('click', () => { osk.base = ''; osk.jamo = []; oskApply(); });
+        r.appendChild(b);
+      } else if(key === 'SPACE'){
+        const b = mkEl('button', 'osk-key space', 'space'); b.type = 'button'; b.setAttribute('aria-label', 'Space');
+        b.addEventListener('click', () => { oskSync(); osk.base += composeJamo(osk.jamo) + ' '; osk.jamo = []; oskApply(); });
+        r.appendChild(b);
+      } else {
+        const base = key[0], shifted = key[1] || null;
+        const b = mkEl('button', 'osk-key', base); b.type = 'button'; b.setAttribute('aria-label', base);
+        b.addEventListener('click', () => {
+          oskSync();
+          const ch = (osk.shift && shifted) ? shifted : base;
+          osk.jamo.push(ch);
+          if(osk.shift){ osk.shift = false; oskRefreshShift(); }
+          oskApply();
+        });
+        oskLabelled.push({ btn: b, base: base, shifted: shifted });
+        r.appendChild(b);
+      }
+    });
+    oskPanel.appendChild(r);
+  });
+}
+function setOskOpen(open){
+  oskPanel.hidden = !open;
+  refKbd.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
 function setupRef(){
   document.querySelectorAll('#bookMenu .menu-card[data-ref]').forEach(card => {
     card.addEventListener('click', () => openRef(card.dataset.ref));
   });
   document.getElementById('refBack').addEventListener('click', closeRef);
   refSearch.addEventListener('input', renderRef);
+  buildOsk();
+  refKbd.addEventListener('click', () => setOskOpen(oskPanel.hidden));
+  refClear.addEventListener('click', () => { refSearch.value = ''; osk.base = ''; osk.jamo = []; osk.last = ''; renderRef(); });
+  refRomToggle.addEventListener('click', () => {
+    refShowRom = !refShowRom;
+    refRomToggle.textContent = 'Romanization: ' + (refShowRom ? 'on' : 'off');
+    refRomToggle.setAttribute('aria-pressed', refShowRom ? 'true' : 'false');
+    renderRef();
+  });
   refToggleAll.addEventListener('click', () => {
     refOpenAll = !refOpenAll;
     refDetails.forEach(d => { d.open = refOpenAll; });
