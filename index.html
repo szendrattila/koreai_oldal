@@ -194,8 +194,6 @@
   }
   .menu-card h3{ font-family:'Noto Serif KR', serif; font-size:19px; margin:0 0 6px; }
   .menu-card p{ font-size:14px; color:var(--ink-soft); margin:0; line-height:1.5; }
-  .menu-unit-row{ display:flex; align-items:center; justify-content:center; gap:10px; margin:22px 0 4px; flex-wrap:wrap; }
-  .menu-unit-row label{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-soft); letter-spacing:0.05em; text-transform:uppercase; }
   .back-btn{
     font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.03em; border:1px solid var(--line);
     background:transparent; color:var(--ink-soft); padding:9px 14px; border-radius:8px; cursor:pointer; margin-bottom:14px;
@@ -206,8 +204,13 @@
 
   /* ---- Reference views: All Words / All Grammar ---- */
   .ref-label{ font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-soft); margin:26px 0 10px; text-align:center; }
-  #bookMenu .menu-cards.ref-cards{ grid-template-columns:1fr 1fr; }
-  @media(max-width:720px){ #bookMenu .menu-cards.ref-cards{ grid-template-columns:1fr; } }
+  #homeMenu .menu-cards{ grid-template-columns:1fr; }
+  #homeMenu .menu-cards.ref-cards{ grid-template-columns:1fr 1fr; }
+  @media(max-width:720px){ #homeMenu .menu-cards.ref-cards{ grid-template-columns:1fr; } }
+  .home-hero{ display:grid; grid-template-columns:76px 1fr; column-gap:22px; align-items:center; padding:30px 26px; border-color:var(--seal); }
+  .home-hero .icon{ grid-row:1 / span 2; width:68px; height:68px; font-size:32px; margin-bottom:0; border-width:3px; }
+  .home-hero h3{ font-size:26px; margin:0 0 4px; }
+  .home-hero p{ font-size:15.5px; grid-column:2; }
   .ref-bar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
   .ref-bar input[type=search]{ width:100%; box-sizing:border-box; font-family:'Spectral', serif; font-size:15px; background:var(--paper-2); border:1px solid var(--line); border-radius:8px; padding:10px 90px 10px 12px; color:var(--ink); }
   .ref-chips{ display:flex; gap:6px; flex-wrap:wrap; }
@@ -267,7 +270,7 @@
     .match-item{ min-height:48px; }
     .option{ min-height:52px; }
     /* no micro text on a touch screen (landscape phones and tablets included) */
-    .eyebrow, .ref-label, footer, .menu-unit-row label, .match-col-label, .quiz-prompt .tag, .grammar-prompt .tag,
+    .eyebrow, .ref-label, footer, .match-col-label, .quiz-prompt .tag, .grammar-prompt .tag,
     .grammar-answer .placeholder, .grammar-bank-label, .ref-count, .ref-book h2 .meta, details.ref-unit > summary .n, .gcard dt{ font-size:12px; }
   }
 
@@ -284,11 +287,13 @@
     .menu-cards{ gap:10px; }
     .menu-card{ display:grid; grid-template-columns:44px 1fr; column-gap:14px; align-items:center; padding:14px; }
     .menu-card .icon{ grid-row:1 / span 2; margin-bottom:0; }
+    .menu-card.home-hero{ grid-template-columns:56px 1fr; column-gap:14px; padding:20px 14px; }
+    .menu-card.home-hero .icon{ width:56px; height:56px; font-size:26px; }
+    .menu-card.home-hero h3{ font-size:22px; }
+    .menu-card.home-hero p{ font-size:14px; }
     .menu-card h3{ font-size:18px; margin:0 0 2px; }
     .menu-card p{ font-size:13.5px; line-height:1.4; grid-column:2; }
     .ref-label{ font-size:12px; margin:18px 0 8px; }
-    .menu-unit-row{ flex-direction:column; align-items:stretch; margin-top:16px; }
-    .menu-unit-row label{ font-size:12px; }
 
     /* tabs: three equal, full-width, easy to hit */
     .tabs{ gap:4px; flex-wrap:nowrap; }
@@ -384,7 +389,7 @@
   <header>
     <div class="eyebrow" id="eyebrowText">서울대학교 한국어 · SNU Korean</div>
     <h1><span class="kr" id="bookBadge"></span> <span id="titleText">Vocabulary &amp; Grammar Quiz</span></h1>
-    <div class="sub" id="subText">Choose a book to get started</div>
+    <div class="sub" id="subText">Pick what you'd like to do</div>
   </header>
 
   <div class="stitch">
@@ -396,7 +401,32 @@
     </svg>
   </div>
 
-  <section id="bookMenu">
+  <section id="homeMenu">
+    <div class="menu-cards home-cards">
+      <div class="menu-card home-hero" data-home="practice">
+        <div class="icon">習</div>
+        <h3>Practice</h3>
+        <p>Match, multiple choice and grammar drills. Pick your book, then the kind of practice you want.</p>
+      </div>
+    </div>
+
+    <div class="ref-label">Reference</div>
+    <div class="menu-cards ref-cards">
+      <div class="menu-card" data-ref="words">
+        <div class="icon">語</div>
+        <h3>All Words</h3>
+        <p>Every word from every book in one place, sorted by book and unit. Searchable.</p>
+      </div>
+      <div class="menu-card" data-ref="grammar">
+        <div class="icon">法</div>
+        <h3>All Grammar</h3>
+        <p>Every grammar point with what it means, when to use it, how to form it, and examples.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="bookMenu" style="display:none;">
+    <button class="back-btn" id="backToHome" style="position:static; margin-bottom:14px;">← Main menu</button>
     <div class="menu-cards">
       <div class="menu-card" data-book="1A">
         <div class="icon">壹</div>
@@ -412,20 +442,6 @@
         <div class="icon">參</div>
         <h3>2A</h3>
         <p>Units 1-9 · Introduction through Healthy Life. Vocabulary, Multiple Choice, and full Grammar Practice.</p>
-      </div>
-    </div>
-
-    <div class="ref-label">Reference</div>
-    <div class="menu-cards ref-cards">
-      <div class="menu-card" data-ref="words">
-        <div class="icon">語</div>
-        <h3>All Words</h3>
-        <p>Every word from every book in one place, sorted by book and unit. Searchable.</p>
-      </div>
-      <div class="menu-card" data-ref="grammar">
-        <div class="icon">法</div>
-        <h3>All Grammar</h3>
-        <p>Every grammar point with what it means, when to use it, how to form it, and examples.</p>
       </div>
     </div>
   </section>
@@ -470,10 +486,6 @@
         <h3>Grammar Practice</h3>
         <p id="grammarMenuBlurb">Select specific grammar practices within each unit. Grammar particles (은/는, 이/가, 을/를, 에, 에서 ...) are separated!</p>
       </div>
-    </div>
-    <div class="menu-unit-row">
-      <label for="menuUnitSelect">Unit</label>
-      <select id="menuUnitSelect"></select>
     </div>
   </section>
 
@@ -2469,13 +2481,13 @@ let grammarDone = 0;
 let grammarMistakes = 0;
 
 /* ---------------- DOM REFS ---------------- */
+const homeMenu = document.getElementById('homeMenu');
 const bookMenu = document.getElementById('bookMenu');
 const startMenu = document.getElementById('startMenu');
 const tabsRow = document.getElementById('tabsRow');
 const cardShell = document.getElementById('cardShell');
 const backToMenuBtn = document.getElementById('backToMenu');
 
-const menuUnitSelect = document.getElementById('menuUnitSelect');
 const unitSelect = document.getElementById('unitSelect');
 const grammarTopicSelect = document.getElementById('grammarTopicSelect');
 
@@ -2505,24 +2517,18 @@ function init(){
 
 function populateUnitDropdowns(){
   const unitKeys = Object.keys(BOOKS[currentBook].units);
-  menuUnitSelect.innerHTML = '';
   unitSelect.innerHTML = '';
   
   unitKeys.forEach(u => {
-    const opt1 = document.createElement('option');
-    opt1.value = u; opt1.textContent = u;
-    menuUnitSelect.appendChild(opt1);
-
-    const opt2 = document.createElement('option');
-    opt2.value = u; opt2.textContent = u;
-    unitSelect.appendChild(opt2);
+    const opt = document.createElement('option');
+    opt.value = u; opt.textContent = u;
+    unitSelect.appendChild(opt);
   });
 
   if(!BOOKS[currentBook].units[currentUnit]) {
     currentUnit = unitKeys[0];
   }
 
-  menuUnitSelect.value = currentUnit;
   unitSelect.value = currentUnit;
 }
 
@@ -2549,17 +2555,11 @@ function updateGrammarTopics(){
 function setupMenuCards(){
   document.querySelectorAll('#startMenu .menu-card').forEach(card => {
     card.addEventListener('click', () => {
-      const mode = card.dataset.mode;
-      currentUnit = menuUnitSelect.value;
+      // the unit is chosen on the practice screen itself (it keeps the last choice for this book)
       unitSelect.value = currentUnit;
-      switchMode(mode);
+      updateGrammarTopics();
+      switchMode(card.dataset.mode);
     });
-  });
-
-  menuUnitSelect.addEventListener('change', (e) => {
-    currentUnit = e.target.value;
-    unitSelect.value = currentUnit;
-    updateGrammarTopics();
   });
 }
 
@@ -2939,10 +2939,7 @@ function showRefScreen(){
   document.getElementById('subText').textContent = refMode === 'words'
     ? countAllWords() + ' words from ' + Object.keys(BOOKS).length + ' books, sorted by book and unit'
     : countAllGrammar() + ' grammar points, sorted by book and unit';
-  bookMenu.style.display = 'none';
-  startMenu.style.display = 'none';
-  cardShell.style.display = 'none';
-  tabsRow.style.display = 'none';
+  hideAllScreens();
   refView.style.display = 'block';
   window.scrollTo(0, 0);
 }
@@ -2965,7 +2962,7 @@ function closeRef(){ goHome(); }
 
 // "Practice this" on a grammar card: open the Grammar drill for exactly that topic.
 function practiceGrammar(book, unit, topic){
-  refView.style.display = 'none';
+  pushNav({ s:'practice' });              // Back from the drill: unit menu -> book chooser -> where we came from
   selectBook(book);                       // pushes the 'book' step so Back returns to the unit menu
   currentUnit = unit;
   populateUnitDropdowns();
@@ -3045,7 +3042,7 @@ function setOskOpen(open){
 }
 
 function setupRef(){
-  document.querySelectorAll('#bookMenu .menu-card[data-ref]').forEach(card => {
+  document.querySelectorAll('#homeMenu .menu-card[data-ref]').forEach(card => {
     card.addEventListener('click', () => openRef(card.dataset.ref));
   });
   document.getElementById('refBack').addEventListener('click', closeRef);
@@ -3094,20 +3091,30 @@ function resetHeader(){
   document.getElementById('eyebrowText').textContent = '서울대학교 한국어 · SNU Korean';
   document.getElementById('bookBadge').textContent = '';
   document.getElementById('titleText').textContent = 'Vocabulary & Grammar Quiz';
-  document.getElementById('subText').textContent = 'Choose a book to get started';
+  document.getElementById('subText').textContent = "Pick what you'd like to do";
 }
-function showHome(){
-  refView.style.display = 'none';
-  startMenu.style.display = 'none';
-  cardShell.style.display = 'none';
-  tabsRow.style.display = 'none';
-  bookMenu.style.display = 'block';
+function hideAllScreens(){
+  [homeMenu, bookMenu, startMenu, cardShell, tabsRow, refView].forEach(e => { e.style.display = 'none'; });
+}
+function showHome(){                 // main menu: Practice / All Words / All Grammar
+  hideAllScreens();
+  homeMenu.style.display = 'block';
   resetHeader();
   window.scrollTo(0, 0);
 }
-function showBookMenu(){
-  cardShell.style.display = 'none';
-  tabsRow.style.display = 'none';
+function showBookChooser(){          // after tapping Practice: 1A / 1B / 2A
+  hideAllScreens();
+  bookMenu.style.display = 'block';
+  resetHeader();
+  document.getElementById('subText').textContent = 'Choose a book';
+  window.scrollTo(0, 0);
+}
+function openPractice(){
+  showBookChooser();
+  pushNav({ s:'practice' });
+}
+function showBookMenu(){             // practice types for the chosen book
+  hideAllScreens();
   startMenu.style.display = 'block';
   window.scrollTo(0, 0);
 }
@@ -3118,10 +3125,10 @@ function setupNav(){
     navSilent = true;
     try{
       if(st.s === 'home') showHome();
-      else if(st.s === 'ref'){ refView.style.display = 'none'; showRefScreen(); }
+      else if(st.s === 'practice') showBookChooser();
+      else if(st.s === 'ref'){ showRefScreen(); }
       else if(st.s === 'book' && st.book){
         const prevBook = currentBook, prevUnit = currentUnit;
-        refView.style.display = 'none'; cardShell.style.display = 'none'; tabsRow.style.display = 'none';
         selectBook(st.book);
         // coming back from a practice mode: keep the unit that was selected
         if(prevBook === st.book && BOOKS[st.book].units[prevUnit]){ currentUnit = prevUnit; populateUnitDropdowns(); updateGrammarTopics(); }
@@ -3144,7 +3151,9 @@ function setupBookCards(){
     });
   });
 
-  document.getElementById('backToBooks').addEventListener('click', goHome);
+  document.querySelector('#homeMenu .menu-card[data-home="practice"]').addEventListener('click', openPractice);
+  document.getElementById('backToHome').addEventListener('click', goHome);
+  document.getElementById('backToBooks').addEventListener('click', () => goBack(showBookChooser));
 }
 
 function selectBook(book){
@@ -3160,7 +3169,7 @@ function selectBook(book){
   populateUnitDropdowns();
   updateGrammarTopics();
 
-  bookMenu.style.display = 'none';
+  hideAllScreens();
   startMenu.style.display = 'block';
   pushNav({ s:'book', book:book });
   window.scrollTo(0, 0);
@@ -3206,7 +3215,6 @@ backToMenuBtn.addEventListener('click', () => goBack(showBookMenu));
 function setupControls(){
   unitSelect.addEventListener('change', (e) => {
     currentUnit = e.target.value;
-    menuUnitSelect.value = currentUnit;
     updateGrammarTopics();
     if(currentMode === 'match') startMatchRound();
     if(currentMode === 'quiz') nextQuizQuestion();
