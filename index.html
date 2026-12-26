@@ -179,8 +179,6 @@
   /* ---------- START MENU ---------- */
   .menu-cards{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:8px; }
   @media(max-width:560px){ .menu-cards{ grid-template-columns:1fr; } }
-  #bookMenu .menu-cards{ grid-template-columns:repeat(3, 1fr); }
-  @media(max-width:720px){ #bookMenu .menu-cards{ grid-template-columns:1fr; } }
   .menu-card{
     background:var(--paper); border:1px solid var(--line); border-radius:4px 14px 14px 14px;
     box-shadow:var(--shadow); padding:24px 20px; cursor:pointer; text-align:left;
@@ -406,7 +404,7 @@
       <div class="menu-card home-hero" data-home="practice">
         <div class="icon">習</div>
         <h3>Practice</h3>
-        <p>Match, multiple choice and grammar drills. Pick your book, then the kind of practice you want.</p>
+        <p>Match, multiple choice and grammar drills. Practice everything from all three books, or narrow it to one book or unit.</p>
       </div>
     </div>
 
@@ -424,28 +422,6 @@
       </div>
     </div>
   </section>
-
-  <section id="bookMenu" style="display:none;">
-    <button class="back-btn" id="backToHome" style="position:static; margin-bottom:14px;">← Main menu</button>
-    <div class="menu-cards">
-      <div class="menu-card" data-book="1A">
-        <div class="icon">壹</div>
-        <h3>1A</h3>
-        <p>Units 1-8 · Greetings through Weather. Vocabulary, Multiple Choice, and full Grammar Practice.</p>
-      </div>
-      <div class="menu-card" data-book="1B">
-        <div class="icon">貳</div>
-        <h3>1B</h3>
-        <p>Units 9-16 · Hospital through Travel. Vocabulary, Multiple Choice, and full Grammar Practice.</p>
-      </div>
-      <div class="menu-card" data-book="2A">
-        <div class="icon">參</div>
-        <h3>2A</h3>
-        <p>Units 1-9 · Introduction through Healthy Life. Vocabulary, Multiple Choice, and full Grammar Practice.</p>
-      </div>
-    </div>
-  </section>
-
   <section id="refView" style="display:none;">
     <button class="back-btn" id="refBack" style="position:static; margin-bottom:14px;">← Main menu</button>
     <div class="card-shell">
@@ -469,7 +445,7 @@
   </section>
 
   <section id="startMenu" style="display:none;">
-    <button class="back-btn" id="backToBooks" style="position:static; margin-bottom:14px;">← Choose a different book</button>
+    <button class="back-btn" id="backToHome" style="position:static; margin-bottom:14px;">← Main menu</button>
     <div class="menu-cards">
       <div class="menu-card" data-mode="match">
         <div class="icon">⇄</div>
@@ -2451,6 +2427,29 @@ const BOOKS = {
     grammar: GRAMMAR_UNITS_2A
   }
 };
+
+/* ---------------- "ALL BOOKS": practice with everything mixed together ---------------- */
+// A practice-only pseudo book built from the three real ones. It is never listed in All Words / All Grammar.
+const ALL_BOOKS = 'ALLBOOKS';
+function realBookKeys(){ return Object.keys(BOOKS).filter(b => !BOOKS[b].virtual); }
+(function buildAllBooks(){
+  const real = Object.keys(BOOKS);
+  const unitKeys = b => Object.keys(BOOKS[b].units).filter(u => u !== ALL_LABEL);
+  const dedupe = list => { const seen = new Set(); return list.filter(w => { const k = w[0] + '|' + w[1]; if(seen.has(k)) return false; seen.add(k); return true; }); };
+  const wordsOf = b => dedupe(unitKeys(b).flatMap(u => BOOKS[b].units[u]));
+  const drillsOf = b => unitKeys(b).flatMap(u => Object.values(BOOKS[b].grammar[u] || {}).flat());
+  const units = {}, grammar = {};
+  units[ALL_LABEL] = dedupe(real.flatMap(b => wordsOf(b)));                       // everything, first = the default
+  grammar[ALL_LABEL] = { 'All grammar points (every book)': real.flatMap(b => drillsOf(b)) };
+  real.forEach(b => { units['All of ' + b] = wordsOf(b); grammar['All of ' + b] = { ['All ' + b + ' grammar points']: drillsOf(b) }; });
+  real.forEach(b => unitKeys(b).forEach(u => { units[b + ' · ' + u] = BOOKS[b].units[u]; grammar[b + ' · ' + u] = BOOKS[b].grammar[u]; }));
+  BOOKS[ALL_BOOKS] = {
+    virtual: true, label: '', title: 'Vocabulary & Grammar Quiz',
+    eyebrow: '서울대학교 한국어 · SNU Korean',
+    blurb: 'Practice everything, or narrow it to one book or unit',
+    units: units, grammar: grammar
+  };
+})();
 let currentBook = "1A";
 
 /* ---------------- APP STATE ---------------- */
@@ -2482,7 +2481,6 @@ let grammarMistakes = 0;
 
 /* ---------------- DOM REFS ---------------- */
 const homeMenu = document.getElementById('homeMenu');
-const bookMenu = document.getElementById('bookMenu');
 const startMenu = document.getElementById('startMenu');
 const tabsRow = document.getElementById('tabsRow');
 const cardShell = document.getElementById('cardShell');
@@ -2519,10 +2517,16 @@ function populateUnitDropdowns(){
   const unitKeys = Object.keys(BOOKS[currentBook].units);
   unitSelect.innerHTML = '';
   
+  const grouped = !!BOOKS[currentBook].virtual;     // "All books": group the many choices so they are easy to scan
+  const groups = {};
+  const groupFor = name => groups[name] || (groups[name] = unitSelect.appendChild(Object.assign(document.createElement('optgroup'), { label: name })));
   unitKeys.forEach(u => {
     const opt = document.createElement('option');
     opt.value = u; opt.textContent = u;
-    unitSelect.appendChild(opt);
+    if(!grouped){ unitSelect.appendChild(opt); return; }
+    if(u === ALL_LABEL){ opt.textContent = 'Everything · all books'; groupFor('Everything').appendChild(opt); }
+    else if(u.indexOf('All of ') === 0){ opt.textContent = 'Whole book · ' + u.slice(7); groupFor('One whole book').appendChild(opt); }
+    else { groupFor(u.split(' · ')[0] + ' units').appendChild(opt); }
   });
 
   if(!BOOKS[currentBook].units[currentUnit]) {
@@ -2737,12 +2741,12 @@ function grammarNoteFor(book, unit, topic){
 
 function countAllWords(){
   let n = 0;
-  Object.keys(BOOKS).forEach(b => Object.keys(BOOKS[b].units).forEach(u => { if(u !== ALL_LABEL) n += BOOKS[b].units[u].length; }));
+  realBookKeys().forEach(b => Object.keys(BOOKS[b].units).forEach(u => { if(u !== ALL_LABEL) n += BOOKS[b].units[u].length; }));
   return n;
 }
 function countAllGrammar(){
   let n = 0;
-  Object.keys(BOOKS).forEach(b => Object.keys(BOOKS[b].grammar).forEach(u => { if(u !== ALL_LABEL) n += Object.keys(BOOKS[b].grammar[u]).length; }));
+  realBookKeys().forEach(b => Object.keys(BOOKS[b].grammar).forEach(u => { if(u !== ALL_LABEL) n += Object.keys(BOOKS[b].grammar[u]).length; }));
   return n;
 }
 
@@ -2811,7 +2815,7 @@ function buildRefContent(match, q){
   const showRom = refShowRom || !!(match && match.latin);
   let shown = 0;
 
-  Object.keys(BOOKS).filter(b => refBook === 'ALL' || b === refBook).forEach(book => {
+  realBookKeys().filter(b => refBook === 'ALL' || b === refBook).forEach(book => {
     const wrap = mkEl('div', 'ref-book-section');
     let bookShown = 0;
 
@@ -2925,7 +2929,7 @@ function renderRef(){
 
 function renderRefChips(){
   refChips.innerHTML = '';
-  ['ALL'].concat(Object.keys(BOOKS)).forEach(b => {
+  ['ALL'].concat(realBookKeys()).forEach(b => {
     const chip = mkEl('button', 'ref-chip' + (refBook === b ? ' active' : ''), b === 'ALL' ? 'All books' : b);
     chip.addEventListener('click', () => { refBook = b; renderRefChips(); renderRef(); });
     refChips.appendChild(chip);
@@ -2937,7 +2941,7 @@ function showRefScreen(){
   document.getElementById('bookBadge').textContent = refMode === 'words' ? '語' : '法';
   document.getElementById('titleText').textContent = refMode === 'words' ? 'All Words' : 'All Grammar';
   document.getElementById('subText').textContent = refMode === 'words'
-    ? countAllWords() + ' words from ' + Object.keys(BOOKS).length + ' books, sorted by book and unit'
+    ? countAllWords() + ' words from ' + realBookKeys().length + ' books, sorted by book and unit'
     : countAllGrammar() + ' grammar points, sorted by book and unit';
   hideAllScreens();
   refView.style.display = 'block';
@@ -2962,9 +2966,8 @@ function closeRef(){ goHome(); }
 
 // "Practice this" on a grammar card: open the Grammar drill for exactly that topic.
 function practiceGrammar(book, unit, topic){
-  pushNav({ s:'practice' });              // Back from the drill: unit menu -> book chooser -> where we came from
-  selectBook(book);                       // pushes the 'book' step so Back returns to the unit menu
-  currentUnit = unit;
+  selectBook(ALL_BOOKS);                  // pushes the 'practice types' step: Back from the drill -> types -> where we came from
+  currentUnit = book + ' · ' + unit;      // the grouped unit list uses "1A · Unit 1 · Greetings"-style names
   populateUnitDropdowns();
   updateGrammarTopics();
   switchMode('grammar');
@@ -3094,7 +3097,7 @@ function resetHeader(){
   document.getElementById('subText').textContent = "Pick what you'd like to do";
 }
 function hideAllScreens(){
-  [homeMenu, bookMenu, startMenu, cardShell, tabsRow, refView].forEach(e => { e.style.display = 'none'; });
+  [homeMenu, startMenu, cardShell, tabsRow, refView].forEach(e => { e.style.display = 'none'; });
 }
 function showHome(){                 // main menu: Practice / All Words / All Grammar
   hideAllScreens();
@@ -3102,16 +3105,8 @@ function showHome(){                 // main menu: Practice / All Words / All Gr
   resetHeader();
   window.scrollTo(0, 0);
 }
-function showBookChooser(){          // after tapping Practice: 1A / 1B / 2A
-  hideAllScreens();
-  bookMenu.style.display = 'block';
-  resetHeader();
-  document.getElementById('subText').textContent = 'Choose a book';
-  window.scrollTo(0, 0);
-}
-function openPractice(){
-  showBookChooser();
-  pushNav({ s:'practice' });
+function openPractice(){             // Practice -> the practice types; books and units are chosen inside the exercise
+  selectBook(ALL_BOOKS);
 }
 function showBookMenu(){             // practice types for the chosen book
   hideAllScreens();
@@ -3125,14 +3120,8 @@ function setupNav(){
     navSilent = true;
     try{
       if(st.s === 'home') showHome();
-      else if(st.s === 'practice') showBookChooser();
       else if(st.s === 'ref'){ showRefScreen(); }
-      else if(st.s === 'book' && st.book){
-        const prevBook = currentBook, prevUnit = currentUnit;
-        selectBook(st.book);
-        // coming back from a practice mode: keep the unit that was selected
-        if(prevBook === st.book && BOOKS[st.book].units[prevUnit]){ currentUnit = prevUnit; populateUnitDropdowns(); updateGrammarTopics(); }
-      }
+      else if(st.s === 'book' && st.book){ selectBook(st.book); }      // keeps the unit chosen so far
       else if(st.s === 'mode'){ showBookMenu(); }
     } finally { navSilent = false; }
   });
@@ -3145,18 +3134,12 @@ function makeButtonLike(el, role){
 }
 
 function setupBookCards(){
-  document.querySelectorAll('#bookMenu .menu-card[data-book]').forEach(card => {
-    card.addEventListener('click', () => {
-      selectBook(card.dataset.book);
-    });
-  });
-
   document.querySelector('#homeMenu .menu-card[data-home="practice"]').addEventListener('click', openPractice);
   document.getElementById('backToHome').addEventListener('click', goHome);
-  document.getElementById('backToBooks').addEventListener('click', () => goBack(showBookChooser));
 }
 
 function selectBook(book){
+  const sameBook = (book === currentBook);
   currentBook = book;
   const meta = BOOKS[book];
 
@@ -3165,7 +3148,7 @@ function selectBook(book){
   document.getElementById('titleText').textContent = 'Vocabulary & Grammar Quiz';
   document.getElementById('subText').textContent = meta.blurb;
 
-  currentUnit = Object.keys(meta.units)[0];
+  if(!(sameBook && meta.units[currentUnit])) currentUnit = Object.keys(meta.units)[0];   // else keep the last chosen unit
   populateUnitDropdowns();
   updateGrammarTopics();
 
@@ -3266,7 +3249,15 @@ function startMatchRound(){
 
   const list = BOOKS[currentBook].units[currentUnit] || BOOKS[currentBook].units[ALL_LABEL];
   const shuffled = shuffle(list);
-  matchPairs = shuffled.slice(0, Math.min(8, shuffled.length));
+  const usedEnglish = new Set();
+  matchPairs = [];
+  for(const w of shuffled){
+    if(matchPairs.length >= 8) break;
+    const en = w[1].toLowerCase();
+    if(usedEnglish.has(en)) continue;       // two words with identical English could not be told apart
+    usedEnglish.add(en);
+    matchPairs.push(w);
+  }
 
   document.getElementById('matchTotal').textContent = matchPairs.length;
 
